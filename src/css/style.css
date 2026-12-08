@@ -1,0 +1,270 @@
+@layer root, reset, base, layout, components, utilities;
+
+@layer root {
+    :root {
+        --color-espresso: #2b1d16;
+        --color-coffee: #6f4e37;
+        --color-latte: #c8a27a;
+        --color-cream: #f5ede3;
+        --color-foam: #fffaf3;
+        --color-ink: #1f150f;
+        --color-muted: #5b4a40;
+
+        --radius: 0.75rem;
+        --shadow: 0 1px 3px rgba(43, 29, 22, 0.12);
+        --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+}
+
+@layer reset {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    * {
+        margin: 0;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    img,
+    picture,
+    svg {
+        display: block;
+        max-width: 100%;
+    }
+
+    p,
+    h1,
+    h2,
+    h3 {
+        overflow-wrap: break-word;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    input,
+    button,
+    textarea,
+    select {
+        font: inherit;
+    }
+}
+
+@layer base {
+    body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        font-family: var(--font);
+        line-height: 1.5;
+        background: var(--color-cream);
+        color: var(--color-ink);
+        -webkit-font-smoothing: antialiased;
+    }
+    :focus-visible {
+        outline: 2px solid var(--color-latte);
+        outline-offset: 2px;
+    }
+}
+
+@layer layout {
+    .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap; /* nav drops under brand on narrow header */
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        padding: 1rem clamp(1rem, 4vw, 3rem);
+        background: var(--color-espresso);
+        color: var(--color-foam);
+
+        container-type: inline-size; /* ← defines a query context */
+        container-name: header;
+    }
+
+    .site-main {
+        flex: 1;
+        width: 100%;
+        max-width: 1100px;
+        margin-inline: auto;
+        padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem);
+
+        container-type: inline-size; /* ← content area = "page" container */
+        container-name: page;
+    }
+
+    .site-footer {
+        background: var(--color-espresso);
+        color: var(--color-latte);
+        text-align: center;
+        padding: 1.5rem;
+        font-size: 0.9rem;
+    }
+
+    /* mobile-first: single column, widened later by @container page */
+    .menu-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+    }
+}
+
+@layer components {
+    .brand {
+        font-weight: 700;
+        font-size: 1.15rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    .site-nav {
+        display: flex;
+        gap: clamp(0.75rem, 2vw, 1.75rem);
+    }
+    .nav-link {
+        padding: 0.35rem 0;
+        opacity: 0.8;
+        border-bottom: 2px solid transparent;
+        transition:
+            opacity 0.15s ease,
+            border-color 0.15s ease;
+    }
+    .nav-link:hover {
+        opacity: 1;
+    }
+    .nav-link.is-active {
+        opacity: 1;
+        border-bottom-color: var(--color-latte);
+    }
+
+    .hero {
+        text-align: center;
+        padding: clamp(2rem, 8vw, 5rem) 0;
+    }
+    .hero-title {
+        font-size: clamp(2.2rem, 6vw, 3.5rem);
+        line-height: 1.1;
+        color: var(--color-espresso);
+    }
+    .hero-subtitle {
+        margin: 1rem auto 0;
+        max-width: 46ch;
+        font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+        color: var(--color-coffee);
+    }
+    .btn {
+        display: inline-block;
+        margin-top: 1.75rem;
+        padding: 0.8rem 1.6rem;
+        background: var(--color-coffee);
+        color: var(--color-foam);
+        font-weight: 600;
+        border-radius: 999px;
+        transition:
+            transform 0.15s ease,
+            background 0.15s ease;
+    }
+    .btn:hover {
+        background: var(--color-espresso);
+        transform: translateY(-2px);
+    }
+
+    .section-title {
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        color: var(--color-espresso);
+        margin-bottom: 1.5rem;
+    }
+
+    /* each card is ALSO a container so its internals reflow on their own */
+    .menu-item {
+        container-type: inline-size;
+        container-name: menu-item;
+
+        background: var(--color-foam);
+        border: 1px solid rgba(43, 29, 22, 0.08);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+        transition: transform 0.15s ease;
+    }
+    .menu-item:hover {
+        transform: translateY(-2px);
+    }
+
+    .menu-item-top {
+        display: flex;
+        flex-direction: column; /* stacked by default */
+        gap: 0.25rem;
+    }
+    .menu-item-name {
+        font-weight: 700;
+        color: var(--color-espresso);
+    }
+    .menu-item-price {
+        font-weight: 600;
+        color: var(--color-coffee);
+    }
+    .menu-item-desc {
+        margin-top: 0.5rem;
+        color: var(--color-muted);
+        font-size: 0.95rem;
+    }
+
+    .prose p {
+        max-width: 65ch;
+        margin-bottom: 1rem;
+        color: #3a2b22;
+    }
+}
+
+@layer utilities {
+    .menu-item.is-selected {
+        outline: 2px solid var(--color-latte);
+    }
+    .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+    }
+}
+
+/* container queries */
+@layer layout {
+    @container page (min-width: 48rem) {
+        .menu-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @container page (min-width: 68rem) {
+        .menu-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+}
+
+@layer components {
+    @container menu-item (min-width: 15rem) {
+        .menu-item-top {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+    }
+}
