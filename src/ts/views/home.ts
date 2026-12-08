@@ -1,9 +1,17 @@
 import type { Route } from "../router";
+import "../components/coffee-bag";
 
 export const home: Route = {
     path: "/",
     title: "Home",
     render: () => `
+    <coffee-bag src="/models/coffee_bag.glb">
+        <div><h3>1. Single origin</h3><p>Sourced from one farm.</p></div>
+        <div><h3>2. Small-batch roast</h3><p>Roasted on-site weekly.</p></div>
+        <div><h3>3. Sealed fresh</h3><p>Valve-sealed the same day.</p></div>
+        <div><h3>4. Brew it</h3><p>Add water. Enjoy.</p></div>
+    </coffee-bag>
+
     <section class="hero">
       <h1 class="hero-title">Slow-roasted, small-batch coffee</h1>
       <p class="hero-subtitle">

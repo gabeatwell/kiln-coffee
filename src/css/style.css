@@ -118,6 +118,57 @@
         grid-template-columns: 1fr;
         gap: 1.25rem;
     }
+
+    .product-stage {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        display: grid;
+        place-items: center;
+    }
+
+    .product-steps {
+        position: relative;
+        z-index: 1;
+        margin-top: -100vh; /* pull copy up over the sticky model */
+        pointer-events: none; /* let canvas keep receiving events */
+    }
+    .step {
+        min-height: 100vh;
+        display: grid;
+        align-content: center;
+        padding: 0 clamp(1rem, 5vw, 3rem);
+    }
+
+    /* Container query: wide container => text as a side rail, model stays left */
+    @container product (min-width: 52rem) {
+        .step {
+            padding-inline: 58% 4rem;
+            justify-content: start;
+        }
+    }
+
+    .coffee-bag {
+        display: block;
+        position: relative;
+        container-type: inline-size;
+        container-name: product;
+    }
+    .coffee-bag-canvas {
+        width: min(90vw, 560px);
+        height: 70vh;
+        position: relative;
+    }
+    .coffee-bag-canvas canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* length when <coffee-bag> has no step children */
+    .cb-spacer {
+        min-height: 300vh;
+    }
 }
 
 @layer components {
@@ -265,6 +316,27 @@
             flex-direction: row;
             justify-content: space-between;
             align-items: baseline;
+        }
+    }
+}
+
+@supports (animation-timeline: view()) {
+    @layer components {
+        .step {
+            opacity: 0;
+            animation: step-reveal linear both;
+            animation-timeline: view();
+            animation-range: entry 20% cover 55%;
+        }
+        @keyframes step-reveal {
+            from {
+                opacity: 0;
+                transform: translateY(2rem);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
         }
     }
 }
