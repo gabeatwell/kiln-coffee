@@ -2,28 +2,27 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const easeInOut = (t: number) =>
     t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
-type CamKey = [number, number, number];
-
 class CoffeeBag extends HTMLElement {
-    static observedAttributes = ["src"];
+    static observedAttributes = [
+        "src",
+        "decal",
+        "decal-face",
+        "decal-scale",
+        "decal-scale-x",
+        "decal-scale-y",
+        "decal-offset-x",
+    ];
 
+    private root = new THREE.Group();
     private renderer: THREE.WebGLRenderer | null = null;
     private readonly scene = new THREE.Scene();
     private readonly camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
     private model: THREE.Object3D | null = null;
+    private decal: THREE.Mesh | null = null;
     private canvasHost!: HTMLElement;
-
-    // one camera keyframe per copy step
-    private readonly camKeys: CamKey[] = [
-        [0, 0, 4],
-        [3, 1, 3],
-        [0, 2, 3],
-        [-3, 0, 4],
-    ];
 
     private raf = 0;
     private visible = false;
@@ -95,6 +94,9 @@ class CoffeeBag extends HTMLElement {
         key.position.set(2, 3, 4);
         this.scene.add(key);
 
+        this.camera.position.set(0, 0, 4);
+        this.camera.lookAt(0, 0, 0);
+
         this.resize();
         this.loop();
 
@@ -106,23 +108,39 @@ class CoffeeBag extends HTMLElement {
     }
 
     attributeChangedCallback(
-        _n: string,
+        n: string,
         oldV: string | null,
         val: string | null,
     ): void {
-        if (this.renderer && val && val !== oldV) {
+        if (!val || val === oldV || !this.renderer) return;
+        if (n === "src") {
             this.load(val).catch((e) =>
                 console.error(`coffee-bag "${val}"`, e),
+            );
+        } else if (this.model) {
+            this.applyDecal().catch((e) =>
+                console.error("coffee-bag decal", e),
             );
         }
     }
 
     private async load(url: string): Promise<void> {
         const gltf = await new GLTFLoader().loadAsync(url);
+        this.disposeDecal();
         this.model?.remove();
         this.model = gltf.scene;
         this.fit(this.model);
-        this.scene.add(this.model);
+        this.root.add(this.model);
+        this.scene.add(this.root);
+        this.scene.updateMatrixWorld(true);
+        try {
+            await this.applyDecal();
+        } catch (e) {
+            console.error(
+                `coffee-bag decal "${this.getAttribute("decal") ?? "/images/kiln.png"}"`,
+                e,
+            );
+        }
     }
 
     private fit(obj: THREE.Object3D): void {
@@ -136,24 +154,129 @@ class CoffeeBag extends HTMLElement {
         obj.position.sub(c);
     }
 
+    private async applyDecal(): Promise<void> {
+        if (!this.model || !this.renderer) return;
+
+        const url = this.getAttribute("decal") ?? "/images/kiln.png";
+        const texture = await new THREE.TextureLoader().loadAsync(url);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.center.set(0.5, 0.5);
+        texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+
+        const box = new THREE.Box3().setFromObject(this.model);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        const hx = size.x / 2;
+        const hy = size.y / 2;
+        const hz = size.z / 2;
+
+        const face = this.getAttribute("decal-face") ?? "front";
+        let normalWorld: THREE.Vector3;
+        let orientation: THREE.Euler;
+        let baseW: number;
+        let baseH: number;
+        let faceDist: number;
+
+        switch (face) {
+            case "back":
+                normalWorld = new THREE.Vector3(0, 0, -1);
+                orientation = new THREE.Euler(0, Math.PI, 0);
+                baseW = size.x;
+                baseH = size.y;
+                faceDist = hz;
+                break;
+            case "right":
+                normalWorld = new THREE.Vector3(1, 0, 0);
+                orientation = new THREE.Euler(0, Math.PI / 2, 0);
+                baseW = size.z;
+                baseH = size.y;
+                faceDist = hx;
+                break;
+            case "left":
+                normalWorld = new THREE.Vector3(-1, 0, 0);
+                orientation = new THREE.Euler(0, -Math.PI / 2, 0);
+                baseW = size.z;
+                baseH = size.y;
+                faceDist = hx;
+                break;
+            case "top":
+                normalWorld = new THREE.Vector3(0, 1, 0);
+                orientation = new THREE.Euler(-Math.PI / 2, 0, 0);
+                baseW = size.x;
+                baseH = size.z;
+                faceDist = hy;
+                break;
+            case "bottom":
+                normalWorld = new THREE.Vector3(0, -1, 0);
+                orientation = new THREE.Euler(Math.PI / 2, 0, 0);
+                baseW = size.x;
+                baseH = size.z;
+                faceDist = hy;
+                break;
+            case "front":
+            default:
+                normalWorld = new THREE.Vector3(0, 0, 1);
+                orientation = new THREE.Euler(0, 0, 0);
+                baseW = size.x;
+                baseH = size.y;
+                faceDist = hz;
+                break;
+        }
+
+        const sx = Number(this.getAttribute("decal-scale-x") ?? 0.7);
+        const sy = Number(this.getAttribute("decal-scale-y") ?? 0.7);
+
+        const geometry = new THREE.PlaneGeometry(baseW * sx, baseH * sy);
+        const material = new THREE.MeshBasicMaterial({
+            map: texture,
+            transparent: true,
+            depthTest: false,
+            side: THREE.DoubleSide,
+        });
+
+        this.disposeDecal();
+
+        const decal = new THREE.Mesh(geometry, material);
+        const offX = Number(this.getAttribute("decal-offset-x") ?? 0);
+        decal.frustumCulled = false;
+        decal.position.copy(
+            center.clone().addScaledVector(normalWorld, faceDist + 0.02),
+        );
+        decal.quaternion.setFromEuler(orientation);
+        decal.rotateX(Math.PI);
+        decal.rotateZ(Math.PI);
+        decal.translateX(offX);
+
+        this.root.add(decal);
+        this.decal = decal;
+    }
+
+    private disposeDecal(): void {
+        if (!this.decal) return;
+        this.decal.removeFromParent();
+        this.decal.geometry.dispose();
+        (this.decal.material as THREE.Material).dispose();
+        this.decal = null;
+    }
+
     private progress(): number {
         const r = this.getBoundingClientRect();
         return clamp01(-r.top / Math.max(1, r.height - innerHeight));
     }
 
     private apply(p: number): void {
-        const seg = easeInOut(p) * (this.camKeys.length - 1);
-        const i = Math.min(this.camKeys.length - 2, Math.floor(seg));
-        const t = seg - i;
-        const [ax, ay, az] = this.camKeys[i];
-        const [bx, by, bz] = this.camKeys[i + 1];
-        this.camera.position.set(
-            lerp(ax, bx, t),
-            lerp(ay, by, t),
-            lerp(az, bz, t),
-        );
-        this.camera.lookAt(0, 0, 0);
-        if (this.model) this.model.rotation.y = p * Math.PI * 2;
+        const e = easeInOut(p);
+        const dir = p - 0.5; // -0.5..0.5
+
+        // gentle sway/tilt/dolly — the bag stays essentially front-on
+        this.root.rotation.y =
+            THREE.MathUtils.degToRad(22) * Math.sin(e * Math.PI * 2) * 0.6 +
+            dir * 0.6;
+        this.root.rotation.x = 0.18 * (0.5 - e);
+        this.root.rotation.z = 0.08 * dir;
+        this.root.position.x = THREE.MathUtils.lerp(0.75, -0.75, e);
+        this.root.position.y = THREE.MathUtils.lerp(0.25, -0.25, e);
+        this.root.position.z = THREE.MathUtils.lerp(0.0, 0.5, e); // slight push-in
     }
 
     private resize(): void {
