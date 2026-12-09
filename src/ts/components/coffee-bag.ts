@@ -240,7 +240,7 @@ class CoffeeBag extends HTMLElement {
 
         const decal = new THREE.Mesh(geometry, material);
         const offX = Number(this.getAttribute("decal-offset-x") ?? 0);
-        const offY = Number(this.getAttribute("decal-offset-x") ?? 0);
+        const offY = Number(this.getAttribute("decal-offset-y") ?? 0);
         decal.frustumCulled = false;
 
         const local = box

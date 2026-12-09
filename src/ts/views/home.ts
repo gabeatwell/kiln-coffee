@@ -5,7 +5,7 @@ export const home: Route = {
     path: "/",
     title: "Home",
     render: () => `
-    <coffee-bag src="/models/coffee_bag.glb" decal="/images/kiln.png" decal-face="back" decal-scale-x="0.85" decal-scale-y="0.9" decal-offset-x="0" decal-offset-y="2.3">
+    <coffee-bag src="/models/coffee_bag.glb" decal="/images/kiln.png" decal-face="back" decal-scale-x="0.85" decal-scale-y="0.9" decal-offset-x="0" decal-offset-y="0">
         <div class="intro-steps"><h3>Sourced from one farm.</h3></div>
         <div class="intro-steps"><h3>Roasted on-site weekly.</h3></div>
     </coffee-bag>
