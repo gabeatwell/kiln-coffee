@@ -14,6 +14,7 @@ class CoffeeBag extends HTMLElement {
         "decal-scale-x",
         "decal-scale-y",
         "decal-offset-x",
+        "decal-offset-y",
     ];
 
     private root = new THREE.Group();
@@ -23,6 +24,7 @@ class CoffeeBag extends HTMLElement {
     private model: THREE.Object3D | null = null;
     private decal: THREE.Mesh | null = null;
     private canvasHost!: HTMLElement;
+    // private side = "";
 
     private raf = 0;
     private visible = false;
@@ -147,7 +149,7 @@ class CoffeeBag extends HTMLElement {
         const box = new THREE.Box3().setFromObject(obj);
         const maxDim =
             Math.max(...box.getSize(new THREE.Vector3()).toArray()) || 1;
-        obj.scale.setScalar(2.2 / maxDim);
+        obj.scale.setScalar(1.5 / maxDim);
         const c = new THREE.Box3()
             .setFromObject(obj)
             .getCenter(new THREE.Vector3());
@@ -164,7 +166,7 @@ class CoffeeBag extends HTMLElement {
         texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
 
         const box = new THREE.Box3().setFromObject(this.model);
-        const center = box.getCenter(new THREE.Vector3());
+        // const center = box.getCenter(new THREE.Vector3());
         const size = box.getSize(new THREE.Vector3());
         const hx = size.x / 2;
         const hy = size.y / 2;
@@ -238,14 +240,27 @@ class CoffeeBag extends HTMLElement {
 
         const decal = new THREE.Mesh(geometry, material);
         const offX = Number(this.getAttribute("decal-offset-x") ?? 0);
+        const offY = Number(this.getAttribute("decal-offset-x") ?? 0);
         decal.frustumCulled = false;
-        decal.position.copy(
-            center.clone().addScaledVector(normalWorld, faceDist + 0.02),
-        );
+
+        const local = box
+            .clone()
+            .applyMatrix4(this.model.matrixWorld.clone().invert());
+        const lc = local.getCenter(new THREE.Vector3());
+        const ls = local.getSize(new THREE.Vector3());
+        const nLocal = normalWorld
+            .clone()
+            .applyQuaternion(
+                this.model.getWorldQuaternion(new THREE.Quaternion()).invert(),
+            );
+        decal.position.copy(lc.clone().addScaledVector(nLocal, ls.z / 2));
+        decal.position.y -= 0.15;
+
         decal.quaternion.setFromEuler(orientation);
         decal.rotateX(Math.PI);
         decal.rotateZ(Math.PI);
         decal.translateX(offX);
+        decal.translateY(offY);
 
         this.root.add(decal);
         this.decal = decal;
@@ -268,15 +283,46 @@ class CoffeeBag extends HTMLElement {
         const e = easeInOut(p);
         const dir = p - 0.5; // -0.5..0.5
 
-        // gentle sway/tilt/dolly — the bag stays essentially front-on
+        // normalized horizontal target: -1 = left, 0 = center, +1 = right
+        const nx = this.keyframe(p, [
+            [0, 0],
+            [0.5, 1],
+            [1, -1],
+        ]);
+        const side = this.sideOffset() * 0.55;
+
+        // gentle sway/tilt/dolly + travel to the sides (front-on)
         this.root.rotation.y =
             THREE.MathUtils.degToRad(22) * Math.sin(e * Math.PI * 2) * 0.6 +
             dir * 0.6;
         this.root.rotation.x = 0.18 * (0.5 - e);
-        this.root.rotation.z = 0.08 * dir;
-        this.root.position.x = THREE.MathUtils.lerp(0.75, -0.75, e);
+        this.root.rotation.z = nx * 0.06;
+        this.root.position.x = nx * side;
         this.root.position.y = THREE.MathUtils.lerp(0.25, -0.25, e);
         this.root.position.z = THREE.MathUtils.lerp(0.0, 0.5, e); // slight push-in
+    }
+
+    private keyframe(p: number, stops: [number, number][]): number {
+        if (p <= stops[0][0]) return stops[0][1];
+        const last = stops[stops.length - 1];
+        if (p >= last[0]) return last[1];
+        for (let i = 0; i < stops.length - 1; i++) {
+            const [a, av] = stops[i];
+            const [b, bv] = stops[i + 1];
+            if (p <= b) {
+                const t = easeInOut((p - a) / (b - a));
+                return av + (bv - av) * t;
+            }
+        }
+        return last[1];
+    }
+
+    /** Half-frustum width at the model's distance → world units to reach a screen edge. */
+    private sideOffset(): number {
+        const d = this.camera.position.z || 4;
+        const halfH =
+            d * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+        return halfH * this.camera.aspect;
     }
 
     private resize(): void {

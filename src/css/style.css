@@ -91,7 +91,7 @@
         flex-direction: column;
         font-family: var(--cabin);
         line-height: 1.5;
-        background: var(--color-cream);
+        background: var(--color-espresso);
         color: var(--color-ink);
         -webkit-font-smoothing: antialiased;
     }
@@ -120,7 +120,7 @@
         justify-content: space-around;
         gap: 0.5rem 1rem;
         padding: 1rem clamp(1rem, 4vw, 3rem);
-        background: var(--color-espresso);
+        background: var(--color-ink);
         color: var(--color-foam);
 
         container-type: inline-size; /* ← defines a query context */
@@ -174,23 +174,26 @@
         padding: 0 clamp(1rem, 5vw, 3rem);
     }
 
-    /* Container query: wide container => text as a side rail, model stays left */
-    @container product (min-width: 52rem) {
-        .step {
-            padding-inline: 58% 4rem;
-            justify-content: start;
-        }
-    }
-
     .coffee-bag {
         display: block;
         position: relative;
+        width: 100svw; /* full viewport width */
+        margin-left: calc(
+            50% - 50svw
+        ); /* break out of the centered #app column */
         container-type: inline-size;
         container-name: product;
     }
+    .product-stage {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        display: grid;
+        place-items: center;
+    }
     .coffee-bag-canvas {
-        width: min(90vw, 560px);
-        height: 70vh;
+        width: 100%; /* was min(90vw, 560px) */
+        height: 100%;
         position: relative;
     }
     .coffee-bag-canvas canvas {
@@ -198,11 +201,53 @@
         width: 100%;
         height: 100%;
     }
+    .product-steps {
+        position: relative;
+        z-index: 1;
+        margin-top: -100svh; /* match the new sticky height */
+        pointer-events: none;
+    }
     .intro-steps {
+        min-height: 100svh;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        align-items: end;
+        padding: 0 clamp(1.5rem, 6vw, 6rem);
+
+        & h3 {
+            font-family: var(--podkova);
+            font-size: clamp(2rem, 5vw, 6rem);
+            font-weight: 700;
+            transform: scaleX(1.2);
+            inline-size: 5em;
+            margin-inline: 2em;
+            color: var(--color-latte);
+            text-shadow: var(--shadow);
+        }
+
+        &:nth-child(1) {
+            align-items: flex-start;
+            text-align: left;
+        }
+        &:nth-child(2) {
+            align-items: flex-end;
+            text-align: right;
+        }
+    }
+    /* model on the RIGHT → text LEFT (opposite) */
+    .coffee-bag.model-right .intro-steps {
+        align-items: flex-start;
+        text-align: left;
+    }
+    /* model on the LEFT → text RIGHT (opposite) */
+    .coffee-bag.model-left .intro-steps {
+        align-items: flex-end;
+        text-align: right;
+    }
+    /* model centered → text centered */
+    .coffee-bag.model-center .intro-steps {
+        align-items: center;
+        text-align: center;
     }
 
     /* length when <coffee-bag> has no step children */
@@ -373,11 +418,9 @@
         @keyframes step-reveal {
             from {
                 opacity: 0;
-                transform: translateY(2rem);
             }
             to {
                 opacity: 1;
-                transform: none;
             }
         }
     }
