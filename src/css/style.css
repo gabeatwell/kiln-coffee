@@ -1,11 +1,11 @@
 @layer root, reset, base, layout, components, utilities;
 
 @font-face {
-    font-family: "Aleo";
+    font-family: "Bree";
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url("/fonts/Aleo.woff2") format("woff2");
+    src: url("/fonts/BreeSerif-Regular.woff2") format("woff2");
 }
 @font-face {
     font-family: "Cabin";
@@ -15,11 +15,11 @@
     src: url("/fonts/Cabin.woff2") format("woff2");
 }
 @font-face {
-    font-family: "Podkova";
+    font-family: "Righteous";
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url("/fonts/Podkova.woff2") format("woff2");
+    src: url("/fonts/Righteous-Regular.woff2") format("woff2");
 }
 
 @layer root {
@@ -36,9 +36,9 @@
         --shadow: 0 1px 3px rgba(43, 29, 22, 0.12);
 
         --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        --aleo: "Aleo", serif;
+        --bree: "Bree", serif;
         --cabin: "Cabin", san-serif;
-        --podkova: "Podkova", serif;
+        --righteous: "Righteous", serif;
     }
 }
 
@@ -102,7 +102,7 @@
 
     h1,
     h2 {
-        font-family: var(--aleo);
+        font-family: var(--righteous);
     }
     h3 {
         font-family: var(--cabin);
@@ -193,24 +193,33 @@
         justify-content: center;
         padding: 0 clamp(1.5rem, 6vw, 6rem);
 
-        & h3 {
-            font-family: var(--podkova);
-            font-size: clamp(2rem, 5vw, 6rem);
-            font-weight: 700;
-            transform: scaleX(1.2);
-            inline-size: 5em;
-            margin-inline: 2em;
-            color: var(--color-latte);
-            text-shadow: var(--shadow);
-        }
-
-        &:nth-child(1) {
+        &:first-child {
             align-items: flex-start;
+            text-align: right;
+        }
+        &:last-child {
+            align-items: flex-end;
             text-align: left;
         }
-        &:nth-child(2) {
-            align-items: flex-end;
-            text-align: right;
+
+        & h3 {
+            font-family: var(--righteous);
+            font-size: clamp(2rem, 5vw, 6rem);
+            font-weight: 700;
+            inline-size: 100%;
+            max-inline-size: 6em;
+            color: var(--color-latte);
+            text-shadow: var(--shadow);
+
+            &.first {
+                transform: scaleY(2.75) skewY(-3deg);
+                line-height: 0.9;
+            }
+            &.second {
+                margin-right: 5em;
+                transform: scaleX(1.2) skewY(10deg);
+                line-height: 1;
+            }
         }
     }
 
@@ -222,9 +231,8 @@
 
 @layer components {
     .brand {
-        font-family: var(--aleo);
-        font-weight: 700;
-        font-size: 1.15rem;
+        font-family: var(--bree);
+        font-size: clamp(1.7rem, 3vw, 2.8rem);
         letter-spacing: 0.04em;
         text-transform: uppercase;
     }
@@ -233,6 +241,8 @@
         gap: clamp(0.75rem, 2vw, 1.75rem);
     }
     .nav-link {
+        font-family: var(--righteous);
+        font-size: clamp(1.1rem, 1.25vw, 1.8rem);
         padding: 0.35rem 0;
         opacity: 0.8;
         border-bottom: 2px solid transparent;
