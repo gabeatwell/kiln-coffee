@@ -253,7 +253,7 @@
     }
     .nav-link {
         color: var(--color-accent);
-        font-family: var(--righteous);
+        font-family: var(--cabin);
         font-size: clamp(1.1rem, 1.25vw, 1.8rem);
         padding: 0.35rem 0;
         opacity: 0.8;
@@ -298,6 +298,7 @@
         padding: 0.8rem 1.6rem;
         background: var(--color-primary);
         color: var(--color-semi-accent);
+        font-size: clamp(1.2rem, 1.8vw, 1.7rem);
         font-weight: 600;
         border-radius: 999px;
         transition:
