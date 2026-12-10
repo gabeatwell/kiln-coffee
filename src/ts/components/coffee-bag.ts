@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DecalGeometry } from "three/addons/geometries/DecalGeometry.js";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const easeInOut = (t: number) =>
-    t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+gsap.registerPlugin(ScrollTrigger);
 
 class CoffeeBag extends HTMLElement {
     static observedAttributes = [
@@ -24,7 +25,8 @@ class CoffeeBag extends HTMLElement {
     private model: THREE.Object3D | null = null;
     private decal: THREE.Mesh | null = null;
     private canvasHost!: HTMLElement;
-    // private side = "";
+    private tl?: gsap.core.Timeline;
+    private textTweens: gsap.core.Tween[] = [];
 
     private raf = 0;
     private visible = false;
@@ -43,6 +45,12 @@ class CoffeeBag extends HTMLElement {
     }
 
     disconnectedCallback(): void {
+        this.textTweens.forEach((t) => t.scrollTrigger?.kill());
+        this.textTweens.forEach((t) => t.kill());
+        this.textTweens = [];
+        this.tl?.scrollTrigger?.kill();
+        this.tl?.kill();
+        this.tl = undefined;
         cancelAnimationFrame(this.raf);
         this.io.disconnect();
         this.ro.disconnect();
@@ -137,6 +145,7 @@ class CoffeeBag extends HTMLElement {
         this.scene.updateMatrixWorld(true);
         try {
             await this.applyDecal();
+            this.buildScroll();
         } catch (e) {
             console.error(
                 `coffee-bag decal "${this.getAttribute("decal") ?? "/images/kiln.png"}"`,
@@ -158,112 +167,169 @@ class CoffeeBag extends HTMLElement {
 
     private async applyDecal(): Promise<void> {
         if (!this.model || !this.renderer) return;
+        const model = this.model;
 
         const url = this.getAttribute("decal") ?? "/images/kiln.png";
         const texture = await new THREE.TextureLoader().loadAsync(url);
         texture.colorSpace = THREE.SRGBColorSpace;
-        texture.center.set(0.5, 0.5);
         texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
 
-        const box = new THREE.Box3().setFromObject(this.model);
-        // const center = box.getCenter(new THREE.Vector3());
+        // measure with the scroll animation's transform removed, so the
+        // numbers are in root space (the same space the decal lives in).
+        // apply() overwrites these again on the next frame.
+        this.root.position.set(0, 0, 0);
+        this.root.rotation.set(0, 0, 0);
+        this.root.updateMatrixWorld(true);
+
+        let bag: THREE.Mesh | null = null;
+        model.traverse((o) => {
+            if (!bag && (o as THREE.Mesh).isMesh) bag = o as THREE.Mesh;
+        });
+        if (!bag) return;
+        const bagMesh = bag as THREE.Mesh;
+
+        const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
-        const hx = size.x / 2;
-        const hy = size.y / 2;
-        const hz = size.z / 2;
+        const center = box.getCenter(new THREE.Vector3());
 
+        // n = outward face normal, orientation = projector rotation
+        // (DecalGeometry projects along the orientation's local Z axis)
         const face = this.getAttribute("decal-face") ?? "front";
-        let normalWorld: THREE.Vector3;
-        let orientation: THREE.Euler;
-        let baseW: number;
-        let baseH: number;
-        let faceDist: number;
-
-        switch (face) {
-            case "back":
-                normalWorld = new THREE.Vector3(0, 0, -1);
-                orientation = new THREE.Euler(0, Math.PI, 0);
-                baseW = size.x;
-                baseH = size.y;
-                faceDist = hz;
-                break;
-            case "right":
-                normalWorld = new THREE.Vector3(1, 0, 0);
-                orientation = new THREE.Euler(0, Math.PI / 2, 0);
-                baseW = size.z;
-                baseH = size.y;
-                faceDist = hx;
-                break;
-            case "left":
-                normalWorld = new THREE.Vector3(-1, 0, 0);
-                orientation = new THREE.Euler(0, -Math.PI / 2, 0);
-                baseW = size.z;
-                baseH = size.y;
-                faceDist = hx;
-                break;
-            case "top":
-                normalWorld = new THREE.Vector3(0, 1, 0);
-                orientation = new THREE.Euler(-Math.PI / 2, 0, 0);
-                baseW = size.x;
-                baseH = size.z;
-                faceDist = hy;
-                break;
-            case "bottom":
-                normalWorld = new THREE.Vector3(0, -1, 0);
-                orientation = new THREE.Euler(Math.PI / 2, 0, 0);
-                baseW = size.x;
-                baseH = size.z;
-                faceDist = hy;
-                break;
-            case "front":
-            default:
-                normalWorld = new THREE.Vector3(0, 0, 1);
-                orientation = new THREE.Euler(0, 0, 0);
-                baseW = size.x;
-                baseH = size.y;
-                faceDist = hz;
-                break;
-        }
+        const faces: Record<
+            string,
+            [THREE.Vector3, THREE.Euler, number, number]
+        > = {
+            front: [
+                new THREE.Vector3(0, 0, 1),
+                new THREE.Euler(0, 0, 0),
+                size.x,
+                size.y,
+            ],
+            back: [
+                new THREE.Vector3(0, 0, -1),
+                new THREE.Euler(0, Math.PI, 0),
+                size.x,
+                size.y,
+            ],
+            right: [
+                new THREE.Vector3(1, 0, 0),
+                new THREE.Euler(0, Math.PI / 2, 0),
+                size.z,
+                size.y,
+            ],
+            left: [
+                new THREE.Vector3(-1, 0, 0),
+                new THREE.Euler(0, -Math.PI / 2, 0),
+                size.z,
+                size.y,
+            ],
+            top: [
+                new THREE.Vector3(0, 1, 0),
+                new THREE.Euler(-Math.PI / 2, 0, 0),
+                size.x,
+                size.z,
+            ],
+            bottom: [
+                new THREE.Vector3(0, -1, 0),
+                new THREE.Euler(Math.PI / 2, 0, 0),
+                size.x,
+                size.z,
+            ],
+        };
+        const [n, orientation, baseW, baseH] = faces[face] ?? faces.front;
 
         const sx = Number(this.getAttribute("decal-scale-x") ?? 0.7);
         const sy = Number(this.getAttribute("decal-scale-y") ?? 0.7);
+        const offX = Number(this.getAttribute("decal-offset-x") ?? 0);
+        const offY = Number(this.getAttribute("decal-offset-y") ?? 0);
 
-        const geometry = new THREE.PlaneGeometry(baseW * sx, baseH * sy);
-        const material = new THREE.MeshBasicMaterial({
+        const q = new THREE.Quaternion().setFromEuler(orientation);
+        const aim = center
+            .clone()
+            .add(new THREE.Vector3(offX, offY, 0).applyQuaternion(q));
+
+        const depth = n.clone().multiply(size).length();
+        const ray = new THREE.Raycaster(
+            aim.clone().addScaledVector(n, depth),
+            n.clone().negate(),
+        );
+        const hit = ray.intersectObject(bagMesh, false)[0];
+        const point = hit
+            ? hit.point
+            : aim.clone().addScaledVector(n, depth / 2);
+
+        // only project onto triangles that face outward on this side,
+        const facing = this.facingSubset(bagMesh, n);
+
+        const geometry = new DecalGeometry(
+            facing,
+            point,
+            orientation,
+            new THREE.Vector3(baseW * sx, baseH * sy, depth),
+        );
+        facing.geometry.dispose();
+
+        const bagMat = (
+            Array.isArray(bagMesh.material)
+                ? bagMesh.material[0]
+                : bagMesh.material
+        ) as THREE.MeshStandardMaterial;
+
+        const material = new THREE.MeshStandardMaterial({
             map: texture,
             transparent: true,
-            depthTest: false,
-            side: THREE.DoubleSide,
+            depthTest: true,
+            depthWrite: false,
+            roughness: bagMat.roughness ?? 0.5,
+            metalness: bagMat.metalness ?? 0,
+            polygonOffset: true,
+            polygonOffsetFactor: -4,
+            polygonOffsetUnits: -4,
         });
 
         this.disposeDecal();
 
         const decal = new THREE.Mesh(geometry, material);
-        const offX = Number(this.getAttribute("decal-offset-x") ?? 0);
-        const offY = Number(this.getAttribute("decal-offset-y") ?? 0);
-        decal.frustumCulled = false;
-
-        const local = box
-            .clone()
-            .applyMatrix4(this.model.matrixWorld.clone().invert());
-        const lc = local.getCenter(new THREE.Vector3());
-        const ls = local.getSize(new THREE.Vector3());
-        const nLocal = normalWorld
-            .clone()
-            .applyQuaternion(
-                this.model.getWorldQuaternion(new THREE.Quaternion()).invert(),
-            );
-        decal.position.copy(lc.clone().addScaledVector(nLocal, ls.z / 2));
-        decal.position.y -= 0.15;
-
-        decal.quaternion.setFromEuler(orientation);
-        decal.rotateX(Math.PI);
-        decal.rotateZ(Math.PI);
-        decal.translateX(offX);
-        decal.translateY(offY);
-
         this.root.add(decal);
         this.decal = decal;
+    }
+
+    /** copy of the mesh keeping only triangles whose normal points along `dir`. */
+    private facingSubset(mesh: THREE.Mesh, dir: THREE.Vector3): THREE.Mesh {
+        const src = mesh.geometry.index
+            ? mesh.geometry.toNonIndexed()
+            : mesh.geometry.clone();
+        const pos = src.getAttribute("position");
+        const nrm = src.getAttribute("normal");
+        const keepPos: number[] = [];
+        const keepNrm: number[] = [];
+        const a = new THREE.Vector3(),
+            b = new THREE.Vector3(),
+            c = new THREE.Vector3();
+        const fn = new THREE.Vector3();
+        for (let i = 0; i < pos.count; i += 3) {
+            a.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+            b.fromBufferAttribute(pos, i + 1).applyMatrix4(mesh.matrixWorld);
+            c.fromBufferAttribute(pos, i + 2).applyMatrix4(mesh.matrixWorld);
+            fn.subVectors(c, b).cross(a.clone().sub(b)).normalize();
+            if (fn.dot(dir) <= 0.05) continue;
+            for (let k = 0; k < 3; k++) {
+                keepPos.push(pos.getX(i + k), pos.getY(i + k), pos.getZ(i + k));
+                keepNrm.push(nrm.getX(i + k), nrm.getY(i + k), nrm.getZ(i + k));
+            }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute(
+            "position",
+            new THREE.Float32BufferAttribute(keepPos, 3),
+        );
+        g.setAttribute("normal", new THREE.Float32BufferAttribute(keepNrm, 3));
+        src.dispose();
+        const m = new THREE.Mesh(g);
+        m.matrixWorld.copy(mesh.matrixWorld);
+        m.matrixAutoUpdate = false;
+        m.matrix.copy(mesh.matrixWorld);
+        return m;
     }
 
     private disposeDecal(): void {
@@ -274,47 +340,51 @@ class CoffeeBag extends HTMLElement {
         this.decal = null;
     }
 
-    private progress(): number {
-        const r = this.getBoundingClientRect();
-        return clamp01(-r.top / Math.max(1, r.height - innerHeight));
-    }
+    private buildScroll(): void {
+        const side = () => this.sideOffset() * 0.45;
 
-    private apply(p: number): void {
-        const e = easeInOut(p);
-        const dir = p - 0.5; // -0.5..0.5
+        this.tl = gsap
+            .timeline({
+                defaults: { ease: "none" },
+                scrollTrigger: {
+                    trigger: this,
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1,
+                    invalidateOnRefresh: true,
+                },
+            })
+            // model's motion
+            .to(this.root.rotation, { y: Math.PI * 2, duration: 1 }, 0)
+            .to(this.root.position, { x: side(), y: 0.25, duration: 0.5 }, 0)
+            .to(
+                this.root.position,
+                { x: -side(), y: -0.25, duration: 0.5 },
+                0.5,
+            )
+            .to(this.root.position, { z: 0.5, duration: 1 }, 0);
+        // .to(this.root.rotation, { z: 0.12 }, 0)
+        // .to(this.root.rotation, { z: -0.12 }, 0.5);
 
-        // normalized horizontal target: -1 = left, 0 = center, +1 = right
-        const nx = this.keyframe(p, [
-            [0, 0],
-            [0.5, 1],
-            [1, -1],
-        ]);
-        const side = this.sideOffset() * 0.55;
-
-        // gentle sway/tilt/dolly + travel to the sides (front-on)
-        this.root.rotation.y =
-            THREE.MathUtils.degToRad(22) * Math.sin(e * Math.PI * 2) * 0.6 +
-            dir * 0.6;
-        this.root.rotation.x = 0.18 * (0.5 - e);
-        this.root.rotation.z = nx * 0.06;
-        this.root.position.x = nx * side;
-        this.root.position.y = THREE.MathUtils.lerp(0.25, -0.25, e);
-        this.root.position.z = THREE.MathUtils.lerp(0.0, 0.5, e); // slight push-in
-    }
-
-    private keyframe(p: number, stops: [number, number][]): number {
-        if (p <= stops[0][0]) return stops[0][1];
-        const last = stops[stops.length - 1];
-        if (p >= last[0]) return last[1];
-        for (let i = 0; i < stops.length - 1; i++) {
-            const [a, av] = stops[i];
-            const [b, bv] = stops[i + 1];
-            if (p <= b) {
-                const t = easeInOut((p - a) / (b - a));
-                return av + (bv - av) * t;
-            }
-        }
-        return last[1];
+        this.textTweens = gsap.utils
+            .toArray<HTMLElement>(".intro-steps")
+            .map((el) =>
+                gsap.fromTo(
+                    el,
+                    { opacity: 0, y: 40 },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        ease: "none",
+                        scrollTrigger: {
+                            trigger: el,
+                            start: "top 80%",
+                            end: "top 35%",
+                            scrub: 1,
+                        },
+                    },
+                ),
+            );
     }
 
     /** Half-frustum width at the model's distance → world units to reach a screen edge. */
@@ -335,10 +405,8 @@ class CoffeeBag extends HTMLElement {
     }
 
     private loop = (): void => {
-        if (this.visible) {
-            this.apply(this.progress());
-            this.renderer?.render(this.scene, this.camera);
-        }
+        if (this.visible) this.renderer?.render(this.scene, this.camera);
+
         this.raf = requestAnimationFrame(this.loop);
     };
 }
