@@ -415,12 +415,26 @@ class CoffeeBag extends HTMLElement {
         );
     }
 
+    private modelRadius(): number {
+        if (!this.model) return 0;
+        const box = new THREE.Box3().setFromObject(this.model);
+        const s = box.getSize(new THREE.Vector3());
+        return Math.hypot(s.x, s.z) / 2;
+    }
+
     /** Half-frustum width at the model's distance → world units to reach a screen edge. */
     private sideOffset(): number {
         const d = this.camera.position.z || 4;
         const halfH =
             d * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-        return halfH * this.camera.aspect;
+        const halfW = halfH * this.camera.aspect;
+
+        const modelHalf = this.model ? this.modelRadius() : 0;
+
+        const portrait = this.camera.aspect < 1;
+        const margin = portrait ? 0.15 : 0.1;
+
+        return Math.max(0, halfW - modelHalf - margin);
     }
 
     private resize(): void {

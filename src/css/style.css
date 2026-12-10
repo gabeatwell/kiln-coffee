@@ -121,7 +121,6 @@
         gap: 0.5rem 1rem;
         padding: 1rem clamp(1rem, 4vw, 3rem);
         background: var(--color-nav);
-        color: var(--color-secondary);
 
         container-type: inline-size; /* ← defines a query context */
         container-name: header;
@@ -156,13 +155,12 @@
     .coffee-bag {
         display: block;
         position: relative;
-        width: 100svw; /* full viewport width */
-        margin-left: calc(
-            50% - 50svw
-        ); /* break out of the centered #app column */
+        width: 100svw;
+        margin-left: calc(50% - 50svw);
         container-type: inline-size;
         container-name: product;
     }
+
     .product-stage {
         position: sticky;
         top: 0;
@@ -193,12 +191,7 @@
         justify-content: center;
         align-items: flex-start;
         padding: 0 clamp(1.5rem, 6vw, 6rem);
-        /*overflow: hidden;*/
 
-        /*&:first-child {
-            align-items: flex-start;
-            text-align: right;
-        }*/
         &:last-child {
             align-items: flex-end;
             text-align: left;
@@ -218,11 +211,20 @@
             &.first {
                 transform: translate(2em, 0) scaleY(4.2) skewY(-5deg);
                 line-height: 0.8;
+
+                @media (width <= 768px) {
+                    transform: translate(0.2em, 0) scaleY(1.9) skewY(0deg);
+                    display: block;
+                }
             }
             &.second {
-                /*margin-right: 5em;*/
                 transform: translate(-20vh, 20vh) scaleY(3.2) skewY(6deg);
                 line-height: 1;
+
+                @media (width <= 768px) {
+                    transform: translate(10vh, 10vh) scaleY(2) skewY(0deg);
+                    display: block;
+                }
             }
         }
     }
@@ -237,8 +239,13 @@
     .brand {
         font-family: var(--bree);
         font-size: clamp(1.7rem, 3vw, 2.8rem);
-        letter-spacing: 0.04em;
+        letter-spacing: -0.04em;
         text-transform: uppercase;
+        transform: scaleX(1.2);
+
+        @media (width <= 768px) {
+            transform: scaleX(0);
+        }
     }
     .site-nav {
         display: flex;
@@ -267,17 +274,23 @@
     .hero {
         text-align: center;
         padding: clamp(2rem, 8vw, 5rem) 0;
-    }
-    .hero-title {
-        font-size: clamp(2.2rem, 6vw, 3.5rem);
-        line-height: 1.1;
-        color: var(--color-tertiary);
-    }
-    .hero-subtitle {
-        margin: 1rem auto 0;
-        max-width: 46ch;
-        font-size: clamp(1.05rem, 2.5vw, 1.35rem);
-        color: var(--color-secondary);
+        margin-top: 7em;
+
+        @media (width <= 990px) {
+            margin-top: 3em;
+        }
+
+        & .hero-title {
+            font-size: clamp(2.2rem, 6vw, 3.5rem);
+            line-height: 1.1;
+            color: var(--color-tertiary);
+        }
+        & .hero-subtitle {
+            margin: 1rem auto 0;
+            max-width: 46ch;
+            font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+            color: var(--color-secondary);
+        }
     }
     .btn {
         display: inline-block;
