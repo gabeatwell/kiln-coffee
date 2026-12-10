@@ -7,7 +7,7 @@ export const home: Route = {
     render: () => `
     <coffee-bag src="/models/coffee_bag.glb" decal="/images/kiln.png" decal-face="front" decal-scale-x="0.85" decal-scale-y="0.9" decal-offset-x="0" decal-offset-y="0">
         <div class="intro-steps"><h3 class="first">Premium Roasts.</h3></div>
-        <div class="intro-steps"><h3 class="second">Roasted in USA.</h3></div>
+        <div class="intro-steps"><h3 class="second">Made in USA.</h3></div>
     </coffee-bag>
 
     <section class="hero">

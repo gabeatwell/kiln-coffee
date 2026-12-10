@@ -363,28 +363,56 @@ class CoffeeBag extends HTMLElement {
                 0.5,
             )
             .to(this.root.position, { z: 0.5, duration: 1 }, 0);
-        // .to(this.root.rotation, { z: 0.12 }, 0)
-        // .to(this.root.rotation, { z: -0.12 }, 0.5);
 
-        this.textTweens = gsap.utils
-            .toArray<HTMLElement>(".intro-steps")
-            .map((el) =>
-                gsap.fromTo(
-                    el,
-                    { opacity: 0, y: 40 },
-                    {
-                        opacity: 1,
-                        y: 0,
-                        ease: "none",
-                        scrollTrigger: {
-                            trigger: el,
-                            start: "top 80%",
-                            end: "top 35%",
-                            scrub: 1,
-                        },
-                    },
-                ),
-            );
+        const st = () => ({
+            trigger: this,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 1,
+        });
+
+        // .first: fade in, then out as the model crosses
+        this.textTweens.push(
+            gsap.fromTo(
+                ".intro-steps:first-child h3.first",
+                { opacity: 1 },
+                {
+                    opacity: 0,
+                    // duration: 0.15,
+                    ease: "none",
+                    scrollTrigger: st(),
+                },
+            ),
+            gsap.to(".intro-steps:first-child h3.first", {
+                opacity: 1,
+                // delay: 0.3,
+                duration: 0.5,
+                ease: "none",
+                scrollTrigger: st(),
+            }),
+        );
+
+        // .second: in on the left-travel, out at the end
+        this.textTweens.push(
+            gsap.fromTo(
+                ".intro-steps:last-child h3.second",
+                { opacity: 1 },
+                {
+                    opacity: 1,
+                    // delay: 0.55,
+                    duration: 0.4,
+                    ease: "none",
+                    scrollTrigger: st(),
+                },
+            ),
+            gsap.to(".intro-steps:last-child h3.second", {
+                opacity: 1,
+                // delay: 0.9,
+                duration: 0.2,
+                ease: "none",
+                scrollTrigger: st(),
+            }),
+        );
     }
 
     /** Half-frustum width at the model's distance → world units to reach a screen edge. */

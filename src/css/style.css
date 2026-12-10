@@ -24,13 +24,13 @@
 
 @layer root {
     :root {
-        --color-espresso: #2b1d16;
-        --color-coffee: #6f4e37;
-        --color-latte: #c8a27a;
-        --color-cream: #f5ede3;
-        --color-foam: #fffaf3;
-        --color-ink: #1f150f;
-        --color-muted: #5b4a40;
+        --color-primary: #0e0e0e;
+        --color-secondary: #f2f2f2;
+        --color-tertiary: #7ebce6;
+        --color-accent: #e6adec;
+        --color-semi-accent: #c287eb;
+        --color-focus: #aaa;
+        --color-nav: #131313;
 
         --radius: 0.75rem;
         --shadow: 0 1px 3px rgba(43, 29, 22, 0.12);
@@ -91,12 +91,12 @@
         flex-direction: column;
         font-family: var(--cabin);
         line-height: 1.5;
-        background: var(--color-espresso);
-        color: var(--color-ink);
+        background: var(--color-primary);
+        color: var(--color-secondary);
         -webkit-font-smoothing: antialiased;
     }
     :focus-visible {
-        outline: 2px solid var(--color-latte);
+        outline: 2px solid var(--color-focus);
         outline-offset: 2px;
     }
 
@@ -120,8 +120,8 @@
         justify-content: space-around;
         gap: 0.5rem 1rem;
         padding: 1rem clamp(1rem, 4vw, 3rem);
-        background: var(--color-ink);
-        color: var(--color-foam);
+        background: var(--color-nav);
+        color: var(--color-secondary);
 
         container-type: inline-size; /* ← defines a query context */
         container-name: header;
@@ -139,8 +139,8 @@
     }
 
     .site-footer {
-        background: var(--color-espresso);
-        color: var(--color-latte);
+        background: var(--color-nav);
+        color: var(--color-secondary);
         text-align: center;
         padding: 1.5rem;
         font-size: 0.9rem;
@@ -191,15 +191,18 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
+        align-items: flex-start;
         padding: 0 clamp(1.5rem, 6vw, 6rem);
+        /*overflow: hidden;*/
 
-        &:first-child {
+        /*&:first-child {
             align-items: flex-start;
             text-align: right;
-        }
+        }*/
         &:last-child {
             align-items: flex-end;
             text-align: left;
+            justify-content: center;
         }
 
         & h3 {
@@ -208,16 +211,17 @@
             font-weight: 700;
             inline-size: 100%;
             max-inline-size: 6em;
-            color: var(--color-latte);
+            color: var(--color-semi-accent);
             text-shadow: var(--shadow);
+            transform-origin: center;
 
             &.first {
-                transform: scaleY(2.75) skewY(-3deg);
-                line-height: 0.9;
+                transform: translate(2em, 0) scaleY(4.2) skewY(-5deg);
+                line-height: 0.8;
             }
             &.second {
-                margin-right: 5em;
-                transform: scaleX(1.2) skewY(10deg);
+                /*margin-right: 5em;*/
+                transform: translate(-20vh, 20vh) scaleY(3.2) skewY(6deg);
                 line-height: 1;
             }
         }
@@ -241,6 +245,7 @@
         gap: clamp(0.75rem, 2vw, 1.75rem);
     }
     .nav-link {
+        color: var(--color-accent);
         font-family: var(--righteous);
         font-size: clamp(1.1rem, 1.25vw, 1.8rem);
         padding: 0.35rem 0;
@@ -255,7 +260,7 @@
         }
         &.is-active {
             opacity: 1;
-            border-bottom-color: var(--color-latte);
+            border-bottom-color: var(--color-accent);
         }
     }
 
@@ -266,34 +271,36 @@
     .hero-title {
         font-size: clamp(2.2rem, 6vw, 3.5rem);
         line-height: 1.1;
-        color: var(--color-espresso);
+        color: var(--color-tertiary);
     }
     .hero-subtitle {
         margin: 1rem auto 0;
         max-width: 46ch;
         font-size: clamp(1.05rem, 2.5vw, 1.35rem);
-        color: var(--color-coffee);
+        color: var(--color-secondary);
     }
     .btn {
         display: inline-block;
         margin-top: 1.75rem;
         padding: 0.8rem 1.6rem;
-        background: var(--color-coffee);
-        color: var(--color-foam);
+        background: var(--color-primary);
+        color: var(--color-semi-accent);
         font-weight: 600;
         border-radius: 999px;
         transition:
             transform 0.15s ease,
             background 0.15s ease;
-    }
-    .btn:hover {
-        background: var(--color-espresso);
-        transform: translateY(-2px);
+
+        &:hover {
+            background: var(--color-accent);
+            color: var(--color-primary);
+            transform: translateY(-2px);
+        }
     }
 
     .section-title {
         font-size: clamp(1.6rem, 4vw, 2.2rem);
-        color: var(--color-espresso);
+        color: var(--color-tertiary);
         margin-bottom: 1.5rem;
     }
 
@@ -302,7 +309,7 @@
         container-type: inline-size;
         container-name: menu-item;
 
-        background: var(--color-foam);
+        background: var(--color-nav);
         border: 1px solid rgba(43, 29, 22, 0.08);
         border-radius: var(--radius);
         padding: 1.25rem;
@@ -321,28 +328,43 @@
     }
     .menu-item-name {
         font-weight: 700;
-        color: var(--color-espresso);
+        color: var(--color-tertiary);
     }
     .menu-item-price {
         font-weight: 600;
-        color: var(--color-coffee);
+        color: var(--color-semi-accent);
     }
     .menu-item-desc {
         margin-top: 0.5rem;
-        color: var(--color-muted);
+        color: var(--color-secondary);
         font-size: 0.95rem;
     }
 
-    .prose p {
-        max-width: 65ch;
-        margin-bottom: 1rem;
-        color: #3a2b22;
+    .prose {
+        & h3 {
+            font-family: var(--righteous);
+            font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+            color: var(--color-tertiary);
+            margin: 1.5rem 0 0.5rem;
+            text-align: center;
+            padding-top: 1em;
+        }
+        & p {
+            max-width: 65ch;
+            margin-bottom: 1rem;
+            color: var(--color-secondary);
+            font-size: clamp(1.2rem, 2.2vw, 2rem);
+
+            &.indent {
+                text-indent: 1rem;
+            }
+        }
     }
 }
 
 @layer utilities {
     .menu-item.is-selected {
-        outline: 2px solid var(--color-latte);
+        outline: 2px solid var(--color-focus);
     }
     .visually-hidden {
         position: absolute;
