@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DecalGeometry } from "three/addons/geometries/DecalGeometry.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { RoomEnvironment } from "three/examples/jsm/Addons.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,6 +28,7 @@ class CoffeeBag extends HTMLElement {
     private canvasHost!: HTMLElement;
     private tl?: gsap.core.Timeline;
     private textTweens: gsap.core.Tween[] = [];
+    private envTexture: THREE.Texture | null = null;
 
     private raf = 0;
     private visible = false;
@@ -58,6 +60,8 @@ class CoffeeBag extends HTMLElement {
         this.renderer = null;
         this.built = false;
         this.innerHTML = ""; // clean up on SPA navigation
+        this.envTexture?.dispose();
+        this.envTexture = null;
     }
 
     private build(): void {
@@ -99,10 +103,27 @@ class CoffeeBag extends HTMLElement {
         this.canvasHost.appendChild(renderer.domElement);
         this.renderer = renderer;
 
-        this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8d6e63, 1.1));
-        const key = new THREE.DirectionalLight(0xffffff, 1.3);
+        this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8d6e63, 0.6));
+
+        const key = new THREE.DirectionalLight(0xffffff, 1.6);
         key.position.set(2, 3, 4);
         this.scene.add(key);
+
+        // rim light behind bag
+        const rim = new THREE.DirectionalLight(0x131313, 2.2);
+        rim.position.set(-3, 2, -4);
+        this.scene.add(rim);
+
+        // image-based lighting - RoomEnvironment + PBREM
+        const pmrem = new THREE.PMREMGenerator(this.renderer);
+        this.envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        this.scene.environment = this.envTexture;
+        pmrem.dispose();
+
+        // tone mapping so highlights roll off instead of clipping flat
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.1;
+        this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
         this.camera.position.set(0, 0, 4);
         this.camera.lookAt(0, 0, 0);

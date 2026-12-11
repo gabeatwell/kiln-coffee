@@ -25,10 +25,10 @@
 @layer root {
     :root {
         --color-primary: #0e0e0e;
-        --color-secondary: #f2f2f2;
-        --color-tertiary: #7ebce6;
-        --color-accent: #e6adec;
-        --color-semi-accent: #c287eb;
+        --color-secondary: #24242480;
+        --color-tertiary: #7ebce670;
+        --color-accent: #20adec;
+        --color-semi-accent: #2087eb;
         --color-focus: #aaa;
         --color-nav: #131313;
 
@@ -91,7 +91,7 @@
         flex-direction: column;
         font-family: var(--cabin);
         line-height: 1.5;
-        background: var(--color-primary);
+        background: var(--color-tertiary);
         color: var(--color-secondary);
         -webkit-font-smoothing: antialiased;
     }
@@ -120,7 +120,7 @@
         justify-content: space-around;
         gap: 0.5rem 1rem;
         padding: 1rem clamp(1rem, 4vw, 3rem);
-        background: var(--color-nav);
+        background: var(--color-semi-accent);
 
         container-type: inline-size; /* ← defines a query context */
         container-name: header;
@@ -138,11 +138,12 @@
     }
 
     .site-footer {
-        background: var(--color-nav);
-        color: var(--color-secondary);
+        background: var(--color-tertiary);
+        color: var(--color-nav);
         text-align: center;
         padding: 1.5rem;
-        font-size: 0.9rem;
+        font-size: clamp(1rem, 1.3vw, 1.8rem);
+        font-weight: 600;
     }
 
     /* mobile-first: single column, widened later by @container page */
@@ -242,6 +243,7 @@
         letter-spacing: -0.04em;
         text-transform: uppercase;
         transform: scaleX(1.2);
+        color: var(--color-nav);
 
         @media (width <= 768px) {
             transform: scaleX(0);
@@ -252,12 +254,13 @@
         gap: clamp(0.75rem, 2vw, 1.75rem);
     }
     .nav-link {
-        color: var(--color-accent);
+        color: var(--color-nav);
         font-family: var(--cabin);
         font-size: clamp(1.1rem, 1.25vw, 1.8rem);
+        font-weight: 600;
         padding: 0.35rem 0;
         opacity: 0.8;
-        border-bottom: 2px solid transparent;
+        border-bottom: 3px solid transparent;
         transition:
             opacity 0.15s ease,
             border-color 0.15s ease;
@@ -267,7 +270,7 @@
         }
         &.is-active {
             opacity: 1;
-            border-bottom-color: var(--color-accent);
+            border-bottom-color: var(--color-nav);
         }
     }
 
@@ -283,7 +286,7 @@
         & .hero-title {
             font-size: clamp(2.2rem, 6vw, 3.5rem);
             line-height: 1.1;
-            color: var(--color-tertiary);
+            color: var(--color-accent);
         }
         & .hero-subtitle {
             margin: 1rem auto 0;
