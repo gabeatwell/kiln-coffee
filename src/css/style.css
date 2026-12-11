@@ -64,6 +64,7 @@
 
     html {
         -webkit-text-size-adjust: 100%;
+        overflow-x: hidden;
     }
 
     img,
@@ -95,6 +96,7 @@
 
 @layer base {
     body {
+        min-width: 100svw;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
@@ -103,6 +105,7 @@
         background: var(--color-tertiary);
         color: var(--color-secondary);
         -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
     }
     :focus-visible {
         outline: 2px solid var(--color-focus);
@@ -140,7 +143,7 @@
         width: 100%;
         max-width: 1100px;
         margin-inline: auto;
-        padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem);
+        /*padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem);*/
 
         container-type: inline-size; /* ← content area = "page" container */
         container-name: page;
@@ -165,8 +168,10 @@
     .coffee-bag {
         display: block;
         position: relative;
-        width: 100svw;
-        margin-left: calc(50% - 50svw);
+        width: 100vw;
+        width: 100dvw;
+        margin-left: calc(50% - 50vw);
+        margin-left: calc(50% - 50dvw);
         container-type: inline-size;
         container-name: product;
     }
