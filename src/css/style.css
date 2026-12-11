@@ -21,6 +21,13 @@
     font-display: swap;
     src: url("/fonts/Righteous-Regular.woff2") format("woff2");
 }
+@font-face {
+    font-family: "Alfa";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/AlfaSlabOne-Regular.ttf") format("truetype");
+}
 
 @layer root {
     :root {
@@ -29,7 +36,8 @@
         --color-tertiary: #7ebce670;
         --color-accent: #20adec;
         --color-semi-accent: #2087eb;
-        --color-focus: #aaa;
+        --color-focus: #323232;
+        --color-shadow: #d6d6d6;
         --color-nav: #131313;
 
         --radius: 0.75rem;
@@ -39,6 +47,7 @@
         --bree: "Bree", serif;
         --cabin: "Cabin", san-serif;
         --righteous: "Righteous", serif;
+        --alfa: "Alfa", serif;
     }
 }
 
@@ -168,9 +177,11 @@
         height: 100svh;
         display: grid;
         place-items: center;
+
+        z-index: 0;
     }
     .coffee-bag-canvas {
-        width: 100%; /* was min(90vw, 560px) */
+        width: 100%;
         height: 100%;
         position: relative;
     }
@@ -184,6 +195,7 @@
         z-index: 1;
         margin-top: -100svh; /* match the new sticky height */
         pointer-events: none;
+        z-index: 2;
     }
     .intro-steps {
         min-height: 100svh;
@@ -219,7 +231,8 @@
                 }
             }
             &.second {
-                transform: translate(-20vh, 20vh) scaleY(3.2) skewY(6deg);
+                font-size: clamp(2rem, 3.2vw, 4rem);
+                transform: translateY(-2.1em) scaleY(1.2) skewY(6deg);
                 line-height: 1;
 
                 @media (width <= 768px) {
@@ -227,6 +240,21 @@
                     display: block;
                 }
             }
+        }
+    }
+    .hero--overlay {
+        position: relative;
+        z-index: 3;
+        margin-top: -85vh;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: transparent;
+
+        & .hero-title {
+            max-width: 15ch;
         }
     }
 
@@ -238,15 +266,16 @@
 
 @layer components {
     .brand {
-        font-family: var(--bree);
+        font-family: var(--alfa);
         font-size: clamp(1.7rem, 3vw, 2.8rem);
-        letter-spacing: -0.04em;
+        letter-spacing: -1px;
         text-transform: uppercase;
         transform: scaleX(1.2);
         color: var(--color-nav);
 
         @media (width <= 768px) {
-            transform: scaleX(0);
+            transform: scaleX(1);
+            letter-spacing: 0;
         }
     }
     .site-nav {
@@ -276,23 +305,24 @@
 
     .hero {
         text-align: center;
-        padding: clamp(2rem, 8vw, 5rem) 0;
-        margin-top: 7em;
-
-        @media (width <= 990px) {
-            margin-top: 3em;
-        }
 
         & .hero-title {
+            max-inline-size: 25em;
+            font-family: var(--bree);
             font-size: clamp(2.2rem, 6vw, 3.5rem);
             line-height: 1.1;
             color: var(--color-accent);
+            text-shadow: 0 0 7px var(--color-nav);
         }
         & .hero-subtitle {
             margin: 1rem auto 0;
             max-width: 46ch;
+            padding: 0.25em 1.5em;
             font-size: clamp(1.05rem, 2.5vw, 1.35rem);
-            color: var(--color-secondary);
+            font-weight: 600;
+            color: var(--color-focus);
+            text-shadow: 2px 3px 5px #fefefe;
+            /*text-shadow: 0 0 5px var(--color-shadow);*/
         }
     }
     .btn {
@@ -317,7 +347,7 @@
 
     .section-title {
         font-size: clamp(1.6rem, 4vw, 2.2rem);
-        color: var(--color-tertiary);
+        color: var(--color-semi-accent);
         margin-bottom: 1.5rem;
     }
 
@@ -345,11 +375,11 @@
     }
     .menu-item-name {
         font-weight: 700;
-        color: var(--color-tertiary);
+        color: var(--color-accent);
     }
     .menu-item-price {
         font-weight: 600;
-        color: var(--color-semi-accent);
+        color: var(--color-shadow);
     }
     .menu-item-desc {
         margin-top: 0.5rem;
@@ -361,7 +391,7 @@
         & h3 {
             font-family: var(--righteous);
             font-size: clamp(1.3rem, 2.4vw, 1.8rem);
-            color: var(--color-tertiary);
+            color: var(--color-secondary);
             margin: 1.5rem 0 0.5rem;
             text-align: center;
             padding-top: 1em;
@@ -369,7 +399,7 @@
         & p {
             max-width: 65ch;
             margin-bottom: 1rem;
-            color: var(--color-secondary);
+            color: var(--color-nav);
             font-size: clamp(1.2rem, 2.2vw, 2rem);
 
             &.indent {

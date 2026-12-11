@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DecalGeometry } from "three/addons/geometries/DecalGeometry.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { RoomEnvironment } from "three/examples/jsm/Addons.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,7 +27,7 @@ class CoffeeBag extends HTMLElement {
     private decal: THREE.Mesh | null = null;
     private canvasHost!: HTMLElement;
     private tl?: gsap.core.Timeline;
-    private textTweens: gsap.core.Tween[] = [];
+    private textTweens: (gsap.core.Tween | gsap.core.Timeline)[] = [];
     private envTexture: THREE.Texture | null = null;
 
     private raf = 0;
@@ -53,15 +53,34 @@ class CoffeeBag extends HTMLElement {
         this.tl?.scrollTrigger?.kill();
         this.tl?.kill();
         this.tl = undefined;
+
         cancelAnimationFrame(this.raf);
         this.io.disconnect();
         this.ro.disconnect();
+
+        this.disposeDecal();
+        this.model?.traverse((o) => {
+            const m = o as THREE.Mesh;
+            if (!m.isMesh) return;
+            m.geometry?.dispose();
+            const mats = Array.isArray(m.material) ? m.material : [m.material];
+            mats.forEach((mat) => {
+                const mm = mat as THREE.MeshStandardMaterial;
+                mm.map?.dispose();
+                mm.normalMap?.dispose();
+                mm.roughnessMap?.dispose();
+                mm.dispose();
+            });
+        });
+        this.model?.remove();
+
+        this.scene.environment = null;
+        this.envTexture?.dispose();
+        this.envTexture = null;
         this.renderer?.dispose();
         this.renderer = null;
         this.built = false;
-        this.innerHTML = ""; // clean up on SPA navigation
-        this.envTexture?.dispose();
-        this.envTexture = null;
+        this.innerHTML = "";
     }
 
     private build(): void {
@@ -110,7 +129,7 @@ class CoffeeBag extends HTMLElement {
         this.scene.add(key);
 
         // rim light behind bag
-        const rim = new THREE.DirectionalLight(0x131313, 2.2);
+        const rim = new THREE.DirectionalLight(0xc287eb, 2.2);
         rim.position.set(-3, 2, -4);
         this.scene.add(rim);
 
@@ -125,7 +144,7 @@ class CoffeeBag extends HTMLElement {
         this.renderer.toneMappingExposure = 1.1;
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-        this.camera.position.set(0, 0, 4);
+        this.camera.position.set(0, 0, 4.6);
         this.camera.lookAt(0, 0, 0);
 
         this.resize();
@@ -383,57 +402,49 @@ class CoffeeBag extends HTMLElement {
                 { x: -side(), y: -0.25, duration: 0.5 },
                 0.5,
             )
-            .to(this.root.position, { z: 0.5, duration: 1 }, 0);
+            .to(this.root.position, { z: 0.5, duration: 1 }, 0)
+            .to(this.root.rotation, { z: Math.PI / -4.2, duration: 1 }, 0)
+            // model carries into hero section
+            .to(
+                this.root.position,
+                { x: 0, y: -0.3, z: 1.1, duration: 0.5 },
+                0.7,
+            )
+            .to(
+                this.root.scale,
+                { x: 0.6, y: 0.6, z: 1.25, duration: 0.5 },
+                0.7,
+            )
+            .to(this.root.rotation, { x: 0.12, duration: 0.5 }, 0.7);
 
-        const st = () => ({
-            trigger: this,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 1,
-        });
+        // text animations - no collisions
+        gsap.utils.toArray<HTMLElement>(".intro-steps").forEach((step) => {
+            const h3 = step.querySelector("h3");
+            if (!h3) return;
 
-        // .first: fade in, then out as the model crosses
-        this.textTweens.push(
-            gsap.fromTo(
-                ".intro-steps:first-child h3.first",
-                { opacity: 1 },
-                {
-                    opacity: 0,
-                    // duration: 0.15,
-                    ease: "none",
-                    scrollTrigger: st(),
+            const tl = gsap.timeline({
+                defaults: { ease: "none" },
+                scrollTrigger: {
+                    trigger: step,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 1,
                 },
-            ),
-            gsap.to(".intro-steps:first-child h3.first", {
-                opacity: 1,
-                // delay: 0.3,
-                duration: 0.5,
-                ease: "none",
-                scrollTrigger: st(),
-            }),
-        );
+            });
 
-        // .second: in on the left-travel, out at the end
-        this.textTweens.push(
-            gsap.fromTo(
-                ".intro-steps:last-child h3.second",
-                { opacity: 1 },
+            tl.fromTo(
+                h3,
+                { opacity: 0, yPercent: 12 },
                 {
                     opacity: 1,
-                    // delay: 0.55,
-                    duration: 0.4,
-                    ease: "none",
-                    scrollTrigger: st(),
+                    yPercent: 0,
+                    // clipPath: "inset(0 0% 0 0)",
+                    duration: 1,
                 },
-            ),
-            gsap.to(".intro-steps:last-child h3.second", {
-                opacity: 1,
-                // delay: 0.9,
-                duration: 0.2,
-                ease: "none",
-                scrollTrigger: st(),
-            }),
-        );
+            ).to(h3, { opacity: 0, duration: 0.4 }, ">");
+
+            this.textTweens.push(tl);
+        });
     }
 
     private modelRadius(): number {

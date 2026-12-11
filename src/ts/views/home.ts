@@ -10,7 +10,7 @@ export const home: Route = {
         <div class="intro-steps"><h3 class="second">Made in USA.</h3></div>
     </coffee-bag>
 
-    <section class="hero">
+    <section class="hero hero--overlay">
       <h1 class="hero-title">Slow-roasted, small-batch coffee</h1>
       <p class="hero-subtitle">
         Kiln Coffee roasts in tiny batches so every cup lands fresh,
