@@ -103,6 +103,10 @@
         font-family: var(--cabin);
         line-height: 1.5;
         background: var(--color-tertiary);
+        background-image: url("/images/background.svg");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
         color: var(--color-secondary);
         -webkit-font-smoothing: antialiased;
         overflow-x: clip;
@@ -150,7 +154,7 @@
     }
 
     .site-footer {
-        background: var(--color-tertiary);
+        background: var(--color-semi-accentaccent);
         color: var(--color-nav);
         text-align: center;
         padding: 1.5rem;
@@ -222,9 +226,19 @@
             font-weight: 700;
             inline-size: 100%;
             max-inline-size: 6em;
-            color: var(--color-semi-accent);
             text-shadow: var(--shadow);
             transform-origin: center;
+            color: var(--color-semi-accent);
+            text-shadow:
+                0 0 3px var(--color-nav),
+                -3px -3px 0 var(--color-nav),
+                3px -3px 0 var(--color-nav),
+                -3px 3px 0 var(--color-nav),
+                3px 3px 0 var(--color-nav),
+                -3px 0 0 var(--color-nav),
+                3px 0 0 var(--color-nav),
+                0 -3px 0 var(--color-nav),
+                0 3px 0 var(--color-nav);
 
             &.first {
                 transform: translate(2em, 0) scaleY(4.2) skewY(-5deg);
@@ -239,6 +253,16 @@
                 font-size: clamp(2rem, 3.2vw, 4rem);
                 transform: translateY(-2.1em) scaleY(1.2) skewY(6deg);
                 line-height: 1;
+                text-shadow:
+                    0 0 2px var(--color-nav),
+                    -2px -2px 0 var(--color-nav),
+                    2px -2px 0 var(--color-nav),
+                    -2px 2px 0 var(--color-nav),
+                    2px 2px 0 var(--color-nav),
+                    -2px 0 0 var(--color-nav),
+                    2px 0 0 var(--color-nav),
+                    0 -2px 0 var(--color-nav),
+                    0 2px 0 var(--color-nav);
 
                 @media (width <= 768px) {
                     transform: translate(10vh, 10vh) scaleY(2) skewY(0deg);
@@ -326,8 +350,7 @@
             font-size: clamp(1.05rem, 2.5vw, 1.35rem);
             font-weight: 600;
             color: var(--color-focus);
-            text-shadow: 2px 3px 5px #fefefe;
-            /*text-shadow: 0 0 5px var(--color-shadow);*/
+            text-shadow: 0 0 5px #fefefe;
         }
     }
     .btn {
