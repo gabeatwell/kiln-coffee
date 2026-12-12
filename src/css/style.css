@@ -137,9 +137,14 @@
         gap: 0.5rem 1rem;
         padding: 1rem clamp(1rem, 4vw, 3rem);
         background: var(--color-semi-accent);
+        border: 3px solid var(--color-nav);
 
         container-type: inline-size; /* ← defines a query context */
         container-name: header;
+
+        @media (width <= 990px) {
+            border: 1px solid var(--color-nav);
+        }
     }
 
     .site-main {
@@ -154,8 +159,18 @@
     }
 
     .site-footer {
-        background: var(--color-semi-accentaccent);
+        /*background: var(--color-semi-accent);*/
         color: var(--color-nav);
+        text-shadow:
+            0 0 1px var(--color-shadow),
+            -1px -1px 0 var(--color-shadow),
+            1px -1px 0 var(--color-shadow),
+            -1px 1px 0 var(--color-shadow),
+            1px 1px 0 var(--color-shadow),
+            -1px 0 0 var(--color-shadow),
+            1px 0 0 var(--color-shadow),
+            0 -1px 0 var(--color-shadow),
+            0 1px 0 var(--color-shadow);
         text-align: center;
         padding: 1.5rem;
         font-size: clamp(1rem, 1.3vw, 1.8rem);
@@ -301,10 +316,32 @@
         text-transform: uppercase;
         transform: scaleX(1.2);
         color: var(--color-nav);
+        display: flex;
+        gap: 1rem;
+        align-items: center;
 
         @media (width <= 768px) {
             transform: scaleX(1);
             letter-spacing: 0;
+        }
+
+        & span {
+            padding-top: 1rem;
+            text-shadow:
+                0 0 1px var(--color-shadow),
+                -1px -1px 0 var(--color-shadow),
+                1px -1px 0 var(--color-shadow),
+                -1px 1px 0 var(--color-shadow),
+                1px 1px 0 var(--color-shadow),
+                -1px 0 0 var(--color-shadow),
+                1px 0 0 var(--color-shadow),
+                0 -1px 0 var(--color-shadow),
+                0 1px 0 var(--color-shadow);
+        }
+
+        & svg {
+            inline-size: 2em;
+            block-size: 2em;
         }
     }
     .site-nav {
@@ -316,8 +353,9 @@
         font-family: var(--cabin);
         font-size: clamp(1.1rem, 1.25vw, 1.8rem);
         font-weight: 600;
+        letter-spacing: 1px;
         padding: 0.35rem 0;
-        opacity: 0.8;
+        opacity: 0.95;
         border-bottom: 3px solid transparent;
         transition:
             opacity 0.15s ease,
@@ -349,7 +387,7 @@
             padding: 0.25em 1.5em;
             font-size: clamp(1.05rem, 2.5vw, 1.35rem);
             font-weight: 600;
-            color: var(--color-focus);
+            color: var(--color-primary);
             text-shadow: 0 0 5px #fefefe;
         }
     }
