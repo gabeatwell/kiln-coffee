@@ -523,6 +523,12 @@
         cursor: pointer;
         transition: transform 0.15s ease;
 
+        &:first-child {
+            @media (width <= 990px) {
+                margin-top: 3em;
+            }
+        }
+
         &:hover {
             transform: translateY(-2px);
         }
