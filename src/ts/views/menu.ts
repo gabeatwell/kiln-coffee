@@ -27,27 +27,39 @@ const items: MenuItem[] = [
         price: "$5",
         description: "Steeped 18 hours for a smooth finish.",
     },
+    {
+        name: "Iced Cortado",
+        price: "$6",
+        description: "Cortado and milk on ice.",
+    },
+    {
+        name: "Iced Espresso",
+        price: "$4",
+        description: "Espresso and milk on ice.",
+    },
 ];
 
 export const menu: Route = {
     path: "/menu",
     title: "Menu",
     render: () => `
-    <h2 class="section-title">Menu</h2>
-    <div class="menu-grid">
-      ${items
-          .map(
-              (item) => `
-        <article class="menu-item">
-          <div class="menu-item-top">
-            <span class="menu-item-name">${item.name}</span>
-            <span class="menu-item-price">${item.price}</span>
-          </div>
-          <p class="menu-item-desc">${item.description}</p>
-        </article>`,
-          )
-          .join("")}
-    </div>
+    <section class="menu-page">
+        <h2 class="section-title menu">Menu</h2>
+        <div class="menu-grid">
+        ${items
+            .map(
+                (item) => `
+                <article class="menu-item">
+                <div class="menu-item-top">
+                <span class="menu-item-name">${item.name}</span>
+                <span class="menu-item-price">${item.price}</span>
+                </div>
+                <p class="menu-item-desc">${item.description}</p>
+                </article>`,
+            )
+            .join("")}
+        </div>
+    </section>
   `,
     onMount: (container) => {
         container.querySelectorAll(".menu-item").forEach((card) => {

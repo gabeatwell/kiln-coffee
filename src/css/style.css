@@ -177,11 +177,23 @@
         font-weight: 600;
     }
 
-    /* mobile-first: single column, widened later by @container page */
+    .menu-page {
+        position: relative;
+        isolation: isolate;
+        min-block-size: 80svh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 4rem clamp(1rem, 4vw, 3rem);
+    }
+
     .menu-grid {
         display: grid;
         grid-template-columns: 1fr;
         gap: 1.25rem;
+        inline-size: 100%;
+        max-inline-size: min(100%, 66rem);
+        margin-inline: auto;
     }
 
     .coffee-bag {
@@ -306,6 +318,43 @@
     .cb-spacer {
         min-height: 300vh;
     }
+
+    @container page (width >= 48rem) {
+        .menu-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @container page (width >= 68rem) {
+        .menu-grid {
+            grid-template-columns: repeat(6, 1fr);
+        }
+        /*.menu-item {
+            grid-column: span 2;
+        }*/
+
+        /* count ≡ 1 (mod 3): lone last item → full width */
+        .menu-item:last-child:nth-child(3n + 1) {
+            grid-column: 1 / -1;
+        }
+
+        /* count ≡ 2 (mod 3): last row has 2 → center the pair.
+              :has() checks the TOTAL count via the last child's position. */
+        .menu-grid:has(.menu-item:last-child:nth-child(3n + 2))
+            .menu-item:nth-last-child(2) {
+            grid-column: 2 / span 2; /* starts one half-row in */
+        }
+        .menu-grid:has(.menu-item:last-child:nth-child(3n + 2))
+            .menu-item:last-child {
+            grid-column: 4 / span 2;
+        }
+    }
+
+    @container page (48rem <= width < 68rem) {
+        .menu-item:last-child:nth-child(odd) {
+            grid-column: 1 / -1; /* 2-col: odd count leaves 1 alone → full width */
+        }
+    }
 }
 
 @layer components {
@@ -411,10 +460,49 @@
         }
     }
 
+    .about-page {
+        position: relative;
+        isolation: isolate;
+        padding: 4rem clamp(1rem, 4vw, 3rem);
+    }
+
     .section-title {
-        font-size: clamp(1.6rem, 4vw, 2.2rem);
-        color: var(--color-semi-accent);
+        font-family: var(--bree);
+        font-size: clamp(1.6rem, 4.5vw, 2.7rem);
+        color: var(--color-shadow);
         margin-bottom: 1.5rem;
+
+        &.menu {
+            position: absolute;
+            top: 0.5em;
+            left: 0.5em;
+            transform: translateX(-50%) rotate(-10deg) scale(1.6, 2);
+
+            inline-size: auto;
+            font-size: clamp(5rem, 20vw, 15rem);
+            line-height: 0.8;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.2;
+        }
+
+        &.about {
+            position: absolute;
+            top: 0.4em;
+            left: 1em;
+            transform: translateX(-50%) rotate(-10deg) scale(1.6, 2);
+
+            inline-size: auto;
+            font-size: clamp(5rem, 20vw, 15rem);
+            line-height: 0.8;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.2;
+        }
     }
 
     /* each card is ALSO a container so its internals reflow on their own */
@@ -429,9 +517,10 @@
         box-shadow: var(--shadow);
         cursor: pointer;
         transition: transform 0.15s ease;
-    }
-    .menu-item:hover {
-        transform: translateY(-2px);
+
+        &:hover {
+            transform: translateY(-2px);
+        }
     }
 
     .menu-item-top {
@@ -445,28 +534,31 @@
     }
     .menu-item-price {
         font-weight: 600;
-        color: var(--color-shadow);
+        color: var(--color-semi-accent);
     }
     .menu-item-desc {
         margin-top: 0.5rem;
-        color: var(--color-secondary);
+        color: var(--color-shadow);
         font-size: 0.95rem;
     }
 
     .prose {
         & h3 {
             font-family: var(--righteous);
-            font-size: clamp(1.3rem, 2.4vw, 1.8rem);
-            color: var(--color-secondary);
+            font-size: clamp(1.3rem, 2.4vw, 2.3rem);
+            font-weight: 800;
+            color: var(--color-primary);
             margin: 1.5rem 0 0.5rem;
             text-align: center;
             padding-top: 1em;
         }
         & p {
-            max-width: 65ch;
+            max-inline-size: 60ch;
             margin-bottom: 1rem;
             color: var(--color-nav);
-            font-size: clamp(1.2rem, 2.2vw, 2rem);
+            font-size: clamp(1.2rem, 2vw, 1.7rem);
+            font-weight: 600;
+            line-height: 1.4;
 
             &.indent {
                 text-indent: 1rem;
