@@ -329,9 +329,6 @@
         .menu-grid {
             grid-template-columns: repeat(6, 1fr);
         }
-        /*.menu-item {
-            grid-column: span 2;
-        }*/
 
         /* count ≡ 1 (mod 3): lone last item → full width */
         .menu-item:last-child:nth-child(3n + 1) {
@@ -486,6 +483,10 @@
             pointer-events: none;
             z-index: -1;
             opacity: 0.2;
+
+            @media (width <= 990px) {
+                left: 2em;
+            }
         }
 
         &.about {
@@ -502,6 +503,10 @@
             pointer-events: none;
             z-index: -1;
             opacity: 0.2;
+
+            @media (width <= 990px) {
+                left: 2em;
+            }
         }
     }
 
