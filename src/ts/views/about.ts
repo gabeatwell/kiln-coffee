@@ -1,7 +1,7 @@
 import type { Route } from "../router";
 
 export const about: Route = {
-    path: "/about",
+    target: "about",
     title: "About",
     render: () => `
     <section class="about-page">

@@ -1,39 +1,80 @@
 export interface Route {
-    path: string;
+    target: string;
     title: string;
     render: () => string;
     onMount?: (container: HTMLElement) => void;
 }
 
-function normalize(hash: string): string {
-    const raw = hash.replace(/^#/, "") || "/";
-    return raw.startsWith("/") ? raw : `/${raw}`;
+function headerOffset(): number {
+    const header = document.querySelector<HTMLElement>(".site-header");
+    return header ? header.offsetHeight : 0;
 }
 
-function updateActiveNav(path: string): void {
-    const links = document.querySelectorAll<HTMLAnchorElement>(
-        ".site-nav .nav-link",
-    );
-    links.forEach((link) => {
-        const target = normalize(link.getAttribute("href") ?? "");
-        link.classList.toggle("is-active", target === path);
+function scrollToId(id: string): void {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top =
+        el.getBoundingClientRect().top + window.scrollY - headerOffset();
+    window.scrollTo({ top, behavior: "smooth" });
+}
+
+function setupNav(): void {
+    document.addEventListener("click", (e) => {
+        const anchor = (e.target as Element | null)?.closest?.(
+            'a[href^="#"]',
+        ) as HTMLAnchorElement | null;
+        if (!anchor) return;
+
+        const id = anchor.getAttribute("href")?.replace(/^#\/?/, "");
+        if (!id) return;
+
+        e.preventDefault();
+        scrollToId(id);
     });
 }
 
-export function createRouter(app: HTMLElement, routes: Route[]): void {
-    const fallback = routes[0];
-    const byPath = new Map(routes.map((r) => [r.path, r]));
+function setupScrollSpy(routes: Route[]): void {
+    const links = document.querySelectorAll<HTMLAnchorElement>(
+        ".site-nav .nav-link",
+    );
+    const linkById = new Map<string, HTMLAnchorElement>();
+    links.forEach((link) => {
+        const id = link.getAttribute("href")?.replace(/^#\/?/, "");
+        if (id) linkById.set(id, link);
+    });
 
-    const resolve = () => {
-        const path = normalize(window.location.hash);
-        const route = byPath.get(path) ?? fallback;
-
-        app.innerHTML = route.render();
-        document.title = `${route.title} · Kiln Coffee`;
-        updateActiveNav(route.path);
-        route.onMount?.(app);
+    const setActive = (id: string) => {
+        links.forEach((link) =>
+            link.classList.toggle("is-active", link === linkById.get(id)),
+        );
     };
 
-    window.addEventListener("hashchange", resolve);
-    resolve();
+    const observer = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) setActive(entry.target.id);
+            }
+        },
+        { rootMargin: "-40% 0px -55% 0px", threshold: 0 },
+    );
+
+    routes.forEach((route) => {
+        const el = document.getElementById(route.target);
+        if (el) observer.observe(el);
+    });
+}
+
+export function createSections(routes: Route[]): void {
+    for (const route of routes) {
+        const section = document.getElementById(route.target);
+        if (!section) {
+            console.warn(`Missing <section id="${route.target}">`);
+            continue;
+        }
+        section.innerHTML = route.render();
+        route.onMount?.(section);
+    }
+
+    setupNav();
+    setupScrollSpy(routes);
 }

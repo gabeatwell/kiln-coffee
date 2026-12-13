@@ -63,6 +63,7 @@
     }
 
     html {
+        scroll-behavior: smooth;
         -webkit-text-size-adjust: 100%;
         overflow-x: hidden;
     }
@@ -558,7 +559,7 @@
             font-family: var(--righteous);
             font-size: clamp(1.3rem, 2.4vw, 2.3rem);
             font-weight: 800;
-            color: var(--color-primary);
+            color: rgba(from var(--color-shadow) r g b / 0.85);
             margin: 1.5rem 0 0.5rem;
             text-align: center;
             padding-top: 1em;
@@ -566,7 +567,7 @@
         & p {
             max-inline-size: 60ch;
             margin-bottom: 1rem;
-            color: var(--color-nav);
+            color: rgba(from var(--color-nav) r g b / 0.8);
             font-size: clamp(1.2rem, 2vw, 1.7rem);
             font-weight: 600;
             line-height: 1.4;

@@ -2,7 +2,7 @@ import type { Route } from "../router";
 import "../components/coffee-bag";
 
 export const home: Route = {
-    path: "/",
+    target: "home",
     title: "Home",
     render: () => `
     <coffee-bag src="/models/coffee_bag.glb" decal="/images/kiln.png" decal-face="front" decal-scale-x="0.85" decal-scale-y="0.9" decal-offset-x="0" decal-offset-y="0">
@@ -16,7 +16,7 @@ export const home: Route = {
         Kiln Coffee roasts in tiny batches so every cup lands fresh,
         balanced, and unmistakably yours.
       </p>
-      <a href="#/menu" class="btn">Explore the menu</a>
+      <a href="#menu" class="btn">Explore the menu</a>
     </section>
   `,
 };

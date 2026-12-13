@@ -40,7 +40,7 @@ const items: MenuItem[] = [
 ];
 
 export const menu: Route = {
-    path: "/menu",
+    target: "menu",
     title: "Menu",
     render: () => `
     <section class="menu-page">
