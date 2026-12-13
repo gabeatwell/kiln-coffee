@@ -27,6 +27,7 @@ class CoffeeBag extends HTMLElement {
     private decal: THREE.Mesh | null = null;
     private canvasHost!: HTMLElement;
     private tl?: gsap.core.Timeline;
+    private menuItems: HTMLElement[] = [];
     private textTweens: (gsap.core.Tween | gsap.core.Timeline)[] = [];
     private envTexture: THREE.Texture | null = null;
 
@@ -53,6 +54,10 @@ class CoffeeBag extends HTMLElement {
         this.tl?.scrollTrigger?.kill();
         this.tl?.kill();
         this.tl = undefined;
+        ScrollTrigger.getAll().forEach((st) => {
+            if (this.menuItems.includes(st.trigger as HTMLElement)) st.kill();
+        });
+        this.menuItems = [];
 
         cancelAnimationFrame(this.raf);
         this.io.disconnect();
@@ -380,6 +385,15 @@ class CoffeeBag extends HTMLElement {
         this.decal = null;
     }
 
+    private menuSide(el: HTMLElement): number {
+        const grid = el.parentElement;
+        if (!grid) return 0;
+        // offsetLeft/offsetWidth ignore CSS transforms, so re-measuring on every
+        // refresh stays correct even after GSAP has already applied an xPercent.
+        const center = el.offsetLeft + el.offsetWidth / 2;
+        return center < grid.clientWidth / 2 ? -100 : 100;
+    }
+
     private buildScroll(): void {
         const side = () => this.sideOffset() * 0.45;
 
@@ -416,6 +430,53 @@ class CoffeeBag extends HTMLElement {
                 0.7,
             )
             .to(this.root.rotation, { x: 0.12, duration: 0.5 }, 0.7);
+
+        // menu-item
+        const items = gsap.utils.toArray<HTMLElement>(".menu-grid");
+        this.menuItems = items;
+
+        if (items.length) {
+            gsap.set(items, {
+                xPercent: -200,
+                scale: 1.8,
+            });
+
+            ScrollTrigger.batch(items, {
+                start: "top 85%",
+                once: true,
+                onEnter: (batch) =>
+                    gsap.to(batch, {
+                        xPercent: 0,
+                        duration: 0.9,
+                        ease: "power2.out",
+                        scale: 1,
+                        stagger: 0.1,
+                        overwrite: true,
+                    }),
+            });
+        }
+
+        // const grid = document.querySelector<HTMLElement>(".menu-grid");
+        // if (grid) {
+        //     const menuTl = gsap
+        //         .timeline({
+        //             defaults: { ease: "none" },
+        //             scrollTrigger: {
+        //                 trigger: grid,
+        //                 start: "top 85%",
+        //                 end: "top 30%",
+        //                 scrub: 1,
+        //                 invalidateOnRefresh: true,
+        //             },
+        //         })
+        //         .fromTo(
+        //             ".menu-item",
+        //             { xPercent: (i, el) => this.menuSide(el as HTMLElement) },
+        //             { xPercent: 0 },
+        //         );
+
+        //     this.textTweens.push(menuTl);
+        // }
 
         // text animations - no collisions
         gsap.utils.toArray<HTMLElement>(".intro-steps").forEach((step) => {
