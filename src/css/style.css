@@ -132,7 +132,7 @@
         top: 0;
         z-index: 10;
         display: flex;
-        flex-wrap: wrap; /* nav drops under brand on narrow header */
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-around;
         gap: 0.5rem 1rem;
@@ -140,7 +140,7 @@
         background: var(--color-semi-accent);
         border: 3px solid var(--color-nav);
 
-        container-type: inline-size; /* ← defines a query context */
+        container-type: inline-size;
         container-name: header;
 
         @media (width <= 990px) {
