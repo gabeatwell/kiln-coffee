@@ -15,7 +15,11 @@ function scrollToId(id: string): void {
     if (!el) return;
     const top =
         el.getBoundingClientRect().top + window.scrollY - headerOffset();
-    window.scrollTo({ top, behavior: "smooth" });
+
+    const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+    ).matches;
+    window.scrollTo({ top, behavior: reduce ? "instant" : "smooth" });
 }
 
 function setupNav(): void {

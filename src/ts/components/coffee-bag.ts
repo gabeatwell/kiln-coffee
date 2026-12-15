@@ -29,6 +29,7 @@ class CoffeeBag extends HTMLElement {
     private tl?: gsap.core.Timeline;
     private menuItems: HTMLElement[] = [];
     private textTweens: (gsap.core.Tween | gsap.core.Timeline)[] = [];
+    private mm?: gsap.MatchMedia;
     private envTexture: THREE.Texture | null = null;
 
     private raf = 0;
@@ -397,114 +398,119 @@ class CoffeeBag extends HTMLElement {
     private buildScroll(): void {
         const side = () => this.sideOffset() * 0.45;
 
-        this.tl = gsap
-            .timeline({
-                defaults: { ease: "none" },
-                scrollTrigger: {
-                    trigger: this,
-                    start: "top top",
-                    end: "bottom bottom",
-                    scrub: 1,
-                    invalidateOnRefresh: true,
-                },
-            })
-            // model's motion
-            .to(this.root.rotation, { y: Math.PI * 2, duration: 1 }, 0)
-            .to(this.root.position, { x: side(), y: 0.25, duration: 0.5 }, 0)
-            .to(
-                this.root.position,
-                { x: -side(), y: -0.25, duration: 0.5 },
-                0.5,
-            )
-            .to(this.root.position, { z: 0.5, duration: 1 }, 0)
-            .to(this.root.rotation, { z: Math.PI / -4.2, duration: 1 }, 0)
-            // model carries into hero section
-            .to(
-                this.root.position,
-                { x: 0, y: -0.3, z: 1.1, duration: 0.5 },
-                0.7,
-            )
-            .to(
-                this.root.scale,
-                { x: 0.6, y: 0.6, z: 1.25, duration: 0.5 },
-                0.7,
-            )
-            .to(this.root.rotation, { x: 0.12, duration: 0.5 }, 0.7);
+        this.mm?.revert();
+        this.mm = gsap.matchMedia();
 
-        // menu-item
-        const items = gsap.utils.toArray<HTMLElement>(".menu-grid");
-        this.menuItems = items;
+        this.mm.add("(prefers-reduced-motion: no-preference", () => {
+            this.tl = gsap
+                .timeline({
+                    defaults: { ease: "none" },
+                    scrollTrigger: {
+                        trigger: this,
+                        start: "top top",
+                        end: "bottom bottom",
+                        scrub: 1,
+                        invalidateOnRefresh: true,
+                    },
+                })
+                // model's motion
+                .to(this.root.rotation, { y: Math.PI * 2, duration: 1 }, 0)
+                .to(this.root.position, { x: side, y: 0.25, duration: 0.5 }, 0)
+                .to(
+                    this.root.position,
+                    { x: () => -side(), y: -0.25, duration: 0.5 },
+                    0.5,
+                )
+                .to(this.root.position, { z: 0.5, duration: 1 }, 0)
+                .to(this.root.rotation, { z: Math.PI / -4.2, duration: 1 }, 0)
+                // model carries into hero section
+                .to(
+                    this.root.position,
+                    { x: 0, y: -0.3, z: 1.1, duration: 0.5 },
+                    0.7,
+                )
+                .to(
+                    this.root.scale,
+                    { x: 0.6, y: 0.6, z: 1.25, duration: 0.5 },
+                    0.7,
+                )
+                .to(this.root.rotation, { x: 0.12, duration: 0.5 }, 0.7);
 
-        if (items.length) {
-            gsap.set(items, {
-                xPercent: -200,
-                scale: 1.8,
+            // menu-item
+            const items = gsap.utils.toArray<HTMLElement>(".menu-grid");
+            this.menuItems = items;
+
+            if (items.length) {
+                gsap.set(items, {
+                    xPercent: -200,
+                    scale: 1.8,
+                });
+
+                ScrollTrigger.batch(items, {
+                    start: "top 85%",
+                    once: true,
+                    onEnter: (batch) =>
+                        gsap.to(batch, {
+                            xPercent: 0,
+                            duration: 0.9,
+                            ease: "power2.out",
+                            scale: 1,
+                            stagger: 0.1,
+                            overwrite: true,
+                        }),
+                });
+            }
+
+            // const grid = document.querySelector<HTMLElement>(".menu-grid");
+            // if (grid) {
+            //     const menuTl = gsap
+            //         .timeline({
+            //             defaults: { ease: "none" },
+            //             scrollTrigger: {
+            //                 trigger: grid,
+            //                 start: "top 85%",
+            //                 end: "top 30%",
+            //                 scrub: 1,
+            //                 invalidateOnRefresh: true,
+            //             },
+            //         })
+            //         .fromTo(
+            //             ".menu-item",
+            //             { xPercent: (i, el) => this.menuSide(el as HTMLElement) },
+            //             { xPercent: 0 },
+            //         );
+
+            //     this.textTweens.push(menuTl);
+            // }
+
+            // text animations - no collisions
+            gsap.utils.toArray<HTMLElement>(".intro-steps").forEach((step) => {
+                const h3 = step.querySelector("h3");
+                if (!h3) return;
+
+                const tl = gsap.timeline({
+                    defaults: { ease: "none" },
+                    scrollTrigger: {
+                        trigger: step,
+                        start: "top bottom",
+                        end: "bottom top",
+                        scrub: 1,
+                    },
+                });
+
+                tl.fromTo(
+                    h3,
+                    { opacity: 0, yPercent: 12 },
+                    {
+                        opacity: 1,
+                        yPercent: 0,
+                        // clipPath: "inset(0 0% 0 0)",
+                        duration: 1,
+                    },
+                ).to(h3, { opacity: 0, duration: 0.4 }, ">");
+
+                this.textTweens.push(tl);
             });
-
-            ScrollTrigger.batch(items, {
-                start: "top 85%",
-                once: true,
-                onEnter: (batch) =>
-                    gsap.to(batch, {
-                        xPercent: 0,
-                        duration: 0.9,
-                        ease: "power2.out",
-                        scale: 1,
-                        stagger: 0.1,
-                        overwrite: true,
-                    }),
-            });
-        }
-
-        // const grid = document.querySelector<HTMLElement>(".menu-grid");
-        // if (grid) {
-        //     const menuTl = gsap
-        //         .timeline({
-        //             defaults: { ease: "none" },
-        //             scrollTrigger: {
-        //                 trigger: grid,
-        //                 start: "top 85%",
-        //                 end: "top 30%",
-        //                 scrub: 1,
-        //                 invalidateOnRefresh: true,
-        //             },
-        //         })
-        //         .fromTo(
-        //             ".menu-item",
-        //             { xPercent: (i, el) => this.menuSide(el as HTMLElement) },
-        //             { xPercent: 0 },
-        //         );
-
-        //     this.textTweens.push(menuTl);
-        // }
-
-        // text animations - no collisions
-        gsap.utils.toArray<HTMLElement>(".intro-steps").forEach((step) => {
-            const h3 = step.querySelector("h3");
-            if (!h3) return;
-
-            const tl = gsap.timeline({
-                defaults: { ease: "none" },
-                scrollTrigger: {
-                    trigger: step,
-                    start: "top bottom",
-                    end: "bottom top",
-                    scrub: 1,
-                },
-            });
-
-            tl.fromTo(
-                h3,
-                { opacity: 0, yPercent: 12 },
-                {
-                    opacity: 1,
-                    yPercent: 0,
-                    // clipPath: "inset(0 0% 0 0)",
-                    duration: 1,
-                },
-            ).to(h3, { opacity: 0, duration: 0.4 }, ">");
-
-            this.textTweens.push(tl);
         });
     }
 
