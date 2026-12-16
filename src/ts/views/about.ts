@@ -7,6 +7,7 @@ export const about: Route = {
     <section class="about-page">
         <h2 class="section-title about">About</h2>
         <div class="prose">
+        <div class="space"></div>
         <p class="indent">We started Kiln with a simple idea: great coffee shouldn't be
             complicated, just cared for. Every bean is sourced responsibly, roasted on-site, and served by
             people who actually like making it.</p>

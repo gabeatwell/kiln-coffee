@@ -153,14 +153,29 @@
         width: 100%;
         max-width: 1100px;
         margin-inline: auto;
-        /*padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem);*/
 
-        container-type: inline-size; /* ← content area = "page" container */
+        container-type: inline-size;
         container-name: page;
+
+        /*& .section-divider {
+            inline-size: 100vw;
+            inline-size: 100dvw;
+            margin-left: calc(50% - 50vw);
+            margin-left: calc(50% - 50dvw);
+            block-size: 64px;
+            color: var(--color-nav);
+            overflow: hidden;
+
+            & svg {
+                display: block;
+                inline-size: 100%;
+                block-size: 100%;
+                opacity: 0.4;
+            }
+        }*/
     }
 
     .site-footer {
-        /*background: var(--color-semi-accent);*/
         color: var(--color-nav);
         text-shadow:
             0 0 1px var(--color-shadow),
@@ -471,6 +486,14 @@
         position: relative;
         isolation: isolate;
         padding: 4rem clamp(1rem, 4vw, 3rem);
+
+        & .space {
+            block-size: 10em;
+
+            @media (width <= 768px) {
+                block-size: 2em;
+            }
+        }
     }
 
     .section-title {
