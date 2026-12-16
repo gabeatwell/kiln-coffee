@@ -401,7 +401,7 @@ class CoffeeBag extends HTMLElement {
         this.mm?.revert();
         this.mm = gsap.matchMedia();
 
-        this.mm.add("(prefers-reduced-motion: no-preference", () => {
+        this.mm.add("(prefers-reduced-motion: no-preference)", () => {
             this.tl = gsap
                 .timeline({
                     defaults: { ease: "none" },
@@ -461,28 +461,6 @@ class CoffeeBag extends HTMLElement {
                 });
             }
 
-            // const grid = document.querySelector<HTMLElement>(".menu-grid");
-            // if (grid) {
-            //     const menuTl = gsap
-            //         .timeline({
-            //             defaults: { ease: "none" },
-            //             scrollTrigger: {
-            //                 trigger: grid,
-            //                 start: "top 85%",
-            //                 end: "top 30%",
-            //                 scrub: 1,
-            //                 invalidateOnRefresh: true,
-            //             },
-            //         })
-            //         .fromTo(
-            //             ".menu-item",
-            //             { xPercent: (i, el) => this.menuSide(el as HTMLElement) },
-            //             { xPercent: 0 },
-            //         );
-
-            //     this.textTweens.push(menuTl);
-            // }
-
             // text animations - no collisions
             gsap.utils.toArray<HTMLElement>(".intro-steps").forEach((step) => {
                 const h3 = step.querySelector("h3");
@@ -493,7 +471,7 @@ class CoffeeBag extends HTMLElement {
                     scrollTrigger: {
                         trigger: step,
                         start: "top bottom",
-                        end: "bottom top",
+                        end: "bottom 70%",
                         scrub: 1,
                     },
                 });

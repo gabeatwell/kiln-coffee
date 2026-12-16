@@ -247,6 +247,14 @@
             align-items: flex-end;
             text-align: left;
             justify-content: center;
+
+            @media (width <= 768px) {
+                flex-direction: row;
+                align-items: flex-start;
+                justify-content: start;
+                text-align: right;
+                margin-bottom: 1.5em;
+            }
         }
 
         & h3 {
