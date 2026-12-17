@@ -386,15 +386,6 @@ class CoffeeBag extends HTMLElement {
         this.decal = null;
     }
 
-    private menuSide(el: HTMLElement): number {
-        const grid = el.parentElement;
-        if (!grid) return 0;
-        // offsetLeft/offsetWidth ignore CSS transforms, so re-measuring on every
-        // refresh stays correct even after GSAP has already applied an xPercent.
-        const center = el.offsetLeft + el.offsetWidth / 2;
-        return center < grid.clientWidth / 2 ? -100 : 100;
-    }
-
     private buildScroll(): void {
         const side = () => this.sideOffset() * 0.45;
 
