@@ -36,6 +36,7 @@
         --color-tertiary: #7ebce670;
         --color-accent: #20adec;
         --color-semi-accent: #2087eb;
+        --color-title: #ff87eb;
         --color-focus: #323232;
         --color-shadow: #d6d6d6;
         --color-nav: #131313;
@@ -104,10 +105,12 @@
         font-family: var(--cabin);
         line-height: 1.5;
         background: var(--color-tertiary);
-        background-image: url("/images/background.svg");
+        background-image: url("/images/blue-cup.webp");
+        background-attachment: fixed;
         background-repeat: no-repeat;
-        background-position: center;
+        background-position: center center;
         background-size: cover;
+
         color: var(--color-secondary);
         -webkit-font-smoothing: antialiased;
         overflow-x: clip;
@@ -137,8 +140,7 @@
         justify-content: space-around;
         gap: 0.5rem 1rem;
         padding: 1rem clamp(1rem, 4vw, 3rem);
-        background: var(--color-semi-accent);
-        border: 3px solid var(--color-nav);
+        background: transparent;
 
         container-type: inline-size;
         container-name: header;
@@ -156,23 +158,6 @@
 
         container-type: inline-size;
         container-name: page;
-
-        /*& .section-divider {
-            inline-size: 100vw;
-            inline-size: 100dvw;
-            margin-left: calc(50% - 50vw);
-            margin-left: calc(50% - 50dvw);
-            block-size: 64px;
-            color: var(--color-nav);
-            overflow: hidden;
-
-            & svg {
-                display: block;
-                inline-size: 100%;
-                block-size: 100%;
-                opacity: 0.4;
-            }
-        }*/
     }
 
     .site-footer {
@@ -450,7 +435,8 @@
             font-size: clamp(2.2rem, 6vw, 3.5rem);
             line-height: 1.1;
             color: var(--color-accent);
-            text-shadow: 0 0 7px var(--color-nav);
+            text-shadow: 0 0 7px rgba(from var(--color-primary) 20 20 20);
+            text-shadow: 0 0 7px #000;
         }
         & .hero-subtitle {
             margin: 1rem auto 0;
@@ -515,7 +501,7 @@
             white-space: nowrap;
             pointer-events: none;
             z-index: -1;
-            opacity: 0.2;
+            opacity: 0.4;
 
             @media (width <= 990px) {
                 left: 2em;
@@ -535,7 +521,7 @@
             white-space: nowrap;
             pointer-events: none;
             z-index: -1;
-            opacity: 0.2;
+            opacity: 0.4;
 
             @media (width <= 990px) {
                 left: 2em;
@@ -588,10 +574,10 @@
 
     .prose {
         & h3 {
-            font-family: var(--righteous);
+            font-family: var(--bree);
             font-size: clamp(1.3rem, 2.4vw, 2.3rem);
             font-weight: 800;
-            color: rgba(from var(--color-shadow) r g b / 0.85);
+            color: rgba(from var(--color-shadow) 20 20 20 / 1);
             margin: 1.5rem 0 0.5rem;
             text-align: center;
             padding-top: 1em;
@@ -599,7 +585,8 @@
         & p {
             max-inline-size: 60ch;
             margin-bottom: 1rem;
-            color: rgba(from var(--color-nav) r g b / 0.8);
+            color: rgba(from var(--color-primary) r g b / 1);
+            text-shadow: 0 0 3px var(--color-shadow);
             font-size: clamp(1.2rem, 2vw, 1.7rem);
             font-weight: 600;
             line-height: 1.4;
