@@ -137,7 +137,7 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        justify-content: space-around;
+        justify-content: space-between;
         gap: 0.5rem 1rem;
         padding: 1rem clamp(1rem, 4vw, 3rem);
         background: transparent;
@@ -147,6 +147,33 @@
 
         @media (width <= 990px) {
             border: 1px solid var(--color-nav);
+        }
+
+        @media (width <= 500px) {
+            justify-content: center;
+        }
+
+        & .site-actions {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.75rem, 2vw, 1.75rem);
+
+            @media (width <= 768px) {
+                flex-direction: column;
+            }
+
+            & .order-now {
+                & .order-btn {
+                    font-family: var(--cabin);
+                    font-size: clamp(1.2rem, 1.2vw, 2rem);
+                    font-weight: 600;
+                    background-color: var(--color-title);
+                    color: var(--color-primary);
+                    border: 1px solid var(--color-primary);
+                    padding: 0.25rem 1rem;
+                    border-radius: 9999px;
+                }
+            }
         }
     }
 
