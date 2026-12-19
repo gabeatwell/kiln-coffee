@@ -1,7 +1,7 @@
 export const SITE_URL = "https://kiln-coffee-ten.vercel.app";
 
 const BRAND = "Kiln Coffee";
-const DEFAULT_TITLE = "Kiln Coffee - Slow-Roasted, SMall-Batch Coffee";
+const DEFAULT_TITLE = "Kiln Coffee - Slow-Roasted, Small-Batch Coffee";
 const DEFAULT_DESC =
     "Kiln Coffee roasts in tiny batches so every cup lands fresh, balanced, " +
     "and unmistakably yours. Order online or visit the roastery.";
@@ -134,7 +134,7 @@ export function initSeo(): void {
         "robots",
         "index, follow, max-image-preview:large, max-snippet:-1",
     );
-    setMeta("name", "theme-color", "#24242490");
+    setMeta("name", "theme-color", "#242424");
 
     // Open Graph
     setMeta("property", "og:type", "website");
@@ -142,6 +142,13 @@ export function initSeo(): void {
     setMeta("property", "og:locale", "en_US");
     setMeta("property", "og:url", SITE_URL + "/");
     setMeta("property", "og:image", OG_IMAGE);
+    setMeta("property", "og:image:width", "1200");
+    setMeta("property", "og:image:height", "630");
+    setMeta(
+        "property",
+        "og:image:alt",
+        "Kiln Coffee — slow-roasted small batches",
+    );
     // og:title / og:description are set by setActiveSectionMeta below.
 
     // Twitter/X
