@@ -1,0 +1,65 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- black base -->
+    <rect width="1600" height="900" fill="#0B0A09"/>
+
+    <defs>
+        <!-- radial glows -->
+        <radialGradient id="glow1" cx="28%" cy="42%" r="48%">
+            <stop offset="0%" stop-color="#8B5E3C" stop-opacity="0.32"/>
+            <stop offset="45%" stop-color="#5C3D2E" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#0B0A09" stop-opacity="0"/>
+        </radialGradient>
+
+        <radialGradient id="glow2" cx="78%" cy="58%" r="42%">
+            <stop offset="0%" stop-color="#C4A484" stop-opacity="0.22"/>
+            <stop offset="50%" stop-color="#A67B5B" stop-opacity="0.10"/>
+            <stop offset="100%" stop-color="#0B0A09" stop-opacity="0"/>
+        </radialGradient>
+
+        <radialGradient id="glow3" cx="55%" cy="18%" r="38%">
+            <stop offset="0%" stop-color="#6B4423" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#0B0A09" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- Soft edge stroke for the flowing swirls -->
+        <linearGradient id="swirlGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#A67B5B" stop-opacity="0"/>
+            <stop offset="25%" stop-color="#8B5E3C" stop-opacity="0.28"/>
+            <stop offset="55%" stop-color="#5C3D2E" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#0B0A09" stop-opacity="0"/>
+        </linearGradient>
+    </defs>
+
+    <!-- Soft atmospheric glows -->
+    <ellipse cx="450" cy="380" rx="420" ry="310" fill="url(#glow1)" transform="rotate(-15 450 380)"/>
+    <ellipse cx="1250" cy="520" rx="380" ry="290" fill="url(#glow2)" transform="rotate(12 1250 520)"/>
+    <ellipse cx="880" cy="160" rx="340" ry="220" fill="url(#glow3)"/>
+
+    <!-- Elegant flowing swirl / steam trails -->
+    <path d="M-80 680
+        C 180 520, 420 780, 680 580
+        C 920 400, 1180 720, 1680 460"
+        stroke="url(#swirlGrad)"
+        stroke-width="140"
+        fill="none"
+        stroke-linecap="round"
+        opacity="0.9"/>
+
+    <path d="M-60 320
+        C 260 160, 540 480, 820 260
+        C 1080 80, 1360 380, 1700 200"
+        stroke="#8B5E3C"
+        stroke-width="90"
+        fill="none"
+        stroke-linecap="round"
+        opacity="0.18"/>
+
+    <path d="M-40 780
+        C 300 640, 580 860, 900 700
+        C 1180 560, 1420 820, 1680 640"
+        stroke="#6B4423"
+        stroke-width="70"
+        fill="none"
+        stroke-linecap="round"
+        opacity="0.14"/>
+</svg>

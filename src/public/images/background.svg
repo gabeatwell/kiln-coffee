@@ -1,12 +1,23 @@
 <svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_5_3)">
-<path d="M0 0H1600V900H0V0Z" fill="#2087EB"/>
-<path d="M694.551 0H1600V900H0V625.377L694.551 0Z" fill="#242424" fill-opacity="0.501961"/>
-<path d="M1154.55 0H1444.55L445 900H155L1154.55 0Z" fill="#7EBCE6" fill-opacity="0.439216"/>
-<path d="M1444.55 0H1484.55L485 900H445L1444.55 0Z" fill="#20ADEC"/>
+<rect width="1600" height="900" fill="#1E1E1E"/>
+<g id="Diagonal website background">
+<g id="Diagonal color planes" clip-path="url(#clip0_0_1)">
+<g id="background">
+<path id="Vector" d="M0 0H1600V900H0V0Z" fill="#0E0E0E"/>
+</g>
+<g id="charcoal-plane">
+<path id="Vector_2" d="M700 900L1600 89.6364V900H700Z" fill="#242424" fill-opacity="0.501961"/>
+</g>
+<g id="offset-blue-plane">
+<path id="Vector_3" d="M1160 900L1600 503.822V764.939L1450 900H1160Z" fill="#7EBCE6" fill-opacity="0.439216"/>
+</g>
+<g id="electric-blue-edge">
+<path id="Vector_4" d="M1450 900L1600 764.939V800.956L1490 900H1450Z" fill="#20ADEC"/>
+</g>
+</g>
 </g>
 <defs>
-<clipPath id="clip0_5_3">
+<clipPath id="clip0_0_1">
 <rect width="1600" height="900" fill="white"/>
 </clipPath>
 </defs>
