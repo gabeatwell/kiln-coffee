@@ -1,3 +1,5 @@
+import { setActiveSectionMeta } from "./seo";
+
 export interface Route {
     target: string;
     title: string;
@@ -51,6 +53,7 @@ function setupScrollSpy(routes: Route[]): void {
         links.forEach((link) =>
             link.classList.toggle("is-active", link === linkById.get(id)),
         );
+        setActiveSectionMeta(id);
     };
 
     const observer = new IntersectionObserver(

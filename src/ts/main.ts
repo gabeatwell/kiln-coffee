@@ -1,5 +1,6 @@
 import "../css/style.css";
 import { createSections } from "./router";
+import { initSeo } from "./seo";
 import type { Route } from "./router";
 import { home } from "./views/home";
 import { menu } from "./views/menu";
@@ -10,3 +11,4 @@ if (!app) throw new Error("Missing #app mount point");
 
 const routes: Route[] = [home, menu, about];
 createSections(routes);
+initSeo();
